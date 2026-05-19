@@ -10,6 +10,15 @@ const {
   sanitizeRiskyFeatureConfig
 } = require('../common/risk-feature-policy')
 
+const opsDashboardStartupMigrationKey = 'opsDashboardStartupMigrated'
+
+function hasConfiguredStartSessions (onStartSessions) {
+  if (typeof onStartSessions === 'string') {
+    return !!onStartSessions
+  }
+  return Array.isArray(onStartSessions) && onStartSessions.length > 0
+}
+
 async function cleanupPersistedRiskyFeatureConfig (userConfig) {
   if (!needsRiskyFeatureConfigCleanup(userConfig)) {
     return userConfig
@@ -26,11 +35,37 @@ async function cleanupPersistedRiskyFeatureConfig (userConfig) {
   return cleaned
 }
 
+async function cleanupDashboardStartupConfig (userConfig) {
+  if (
+    userConfig[opsDashboardStartupMigrationKey] ||
+    userConfig.initDefaultTabOnStart !== true
+  ) {
+    return userConfig
+  }
+  const cleaned = {
+    ...userConfig,
+    [opsDashboardStartupMigrationKey]: true
+  }
+  if (!hasConfiguredStartSessions(userConfig.onStartSessions)) {
+    cleaned.initDefaultTabOnStart = false
+  }
+  await dbAction('data', 'update', {
+    _id: userConfigId
+  }, {
+    ...cleaned,
+    _id: userConfigId
+  }, {
+    upsert: true
+  })
+  return cleaned
+}
+
 exports.getConfig = async (inited) => {
   const persistedUserConfig = await dbAction('data', 'findOne', {
     _id: userConfigId
   }) || {}
-  const userConfig = await cleanupPersistedRiskyFeatureConfig(persistedUserConfig)
+  const riskyCleanedUserConfig = await cleanupPersistedRiskyFeatureConfig(persistedUserConfig)
+  const userConfig = await cleanupDashboardStartupConfig(riskyCleanedUserConfig)
   const requireAuth = userConfig.hashedPassword
   delete userConfig._id
   delete userConfig.host
