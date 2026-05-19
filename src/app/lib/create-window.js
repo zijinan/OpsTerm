@@ -16,8 +16,19 @@ const { initIpc, initAppServer } = require('./ipc')
 const { disableShortCuts } = require('./key-bind')
 const _ = require('./lodash.js')
 const getPort = require('./get-port')
+const log = require('../common/log')
 const globalState = require('./glob-state')
 const webviewHandler = require('./webview-handler')
+const { waitForStartupTask } = require('./startup-timeout')
+
+const CACHE_CLEAR_TIMEOUT = 2000
+const APP_SERVER_TIMEOUT = 15000
+
+function loadServerErrorPage (win, port) {
+  const htmlContent = require('./error-page')(port)
+  const dataUrl = `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`
+  return win.loadURL(dataUrl)
+}
 
 exports.createWindow = async function (userConfig) {
   globalState.set('closeAction', 'closeApp')
@@ -59,11 +70,24 @@ exports.createWindow = async function (userConfig) {
 
   globalState.set('win', win)
 
-  await win.webContents.session.clearCache().catch((err) => {
-    console.warn('clear app HTTP cache failed:', err.message)
-  })
-  await initAppServer()
-  initIpc()
+  const clearCacheResult = await waitForStartupTask(
+    'clear app HTTP cache',
+    win.webContents.session.clearCache(),
+    CACHE_CLEAR_TIMEOUT
+  )
+  if (!clearCacheResult.ok) {
+    log.warn('clear app HTTP cache skipped:', clearCacheResult.error.message)
+  }
+
+  const serverResult = await waitForStartupTask(
+    'init app local server',
+    initAppServer(),
+    APP_SERVER_TIMEOUT
+  )
+  if (!serverResult.ok) {
+    log.error('init app local server failed:', serverResult.error)
+  }
+
   const port = isDev
     ? process.env.devPort || 5570
     : await getPort()
@@ -71,10 +95,13 @@ exports.createWindow = async function (userConfig) {
   // If loading the URL fails (e.g. proxy/firewall interference), show error page
   win.webContents.once('did-fail-load', (event, errorCode, errorDescription) => {
     console.error('Failed to load app URL:', errorCode, errorDescription)
-    const htmlContent = require('./error-page')(port)
-    const dataUrl = `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`
-    win.loadURL(dataUrl)
+    loadServerErrorPage(win, port)
   })
+  if (!serverResult.ok) {
+    loadServerErrorPage(win, port)
+    return
+  }
+  initIpc()
   win.loadURL(opts)
   win.webContents.once('dom-ready', () => {
     if (isDev && !userConfig.disableDeveloperTool) {

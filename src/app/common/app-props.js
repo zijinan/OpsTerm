@@ -1,23 +1,55 @@
 /**
  * app path
  */
-const { app } = require('electron')
 const { dirname, resolve } = require('path')
+const os = require('os')
 const constants = require('./runtime-constants')
 const installSrc = require('../lib/install-src')
 const { productIdentity } = constants
 
+let app
+try {
+  app = require('electron').app
+} catch {
+  app = null
+}
+
+const hasElectronApp = app && typeof app.getPath === 'function'
+
+function getPathSafe (name) {
+  if (hasElectronApp) {
+    return app.getPath(name)
+  }
+  const appPath = process.env.appPath ||
+    process.env.APPDATA ||
+    resolve(os.homedir() || os.tmpdir(), 'AppData', 'Roaming')
+  const userDataPath = process.env.userDataPath ||
+    resolve(appPath, productIdentity.dataDirName)
+  const logsPath = process.env.logsPath ||
+    resolve(userDataPath, 'logs')
+  const exePath = process.env.exePath ||
+    dirname(process.execPath)
+  const paths = {
+    appData: appPath,
+    userData: userDataPath,
+    logs: logsPath,
+    exe: exePath,
+    home: process.env.USERPROFILE || os.homedir() || os.tmpdir()
+  }
+  return paths[name] || os.tmpdir()
+}
+
 function getDataPath () {
   const defaultValue = {
-    appPath: app.getPath('appData'),
-    userDataPath: app.getPath('userData'),
-    logsPath: app.getPath('logs'),
+    appPath: getPathSafe('appData'),
+    userDataPath: getPathSafe('userData'),
+    logsPath: getPathSafe('logs'),
     isPortable: false
   }
-  if (!constants.isWin) {
+  if (!constants.isWin || !hasElectronApp) {
     return defaultValue
   }
-  const exePath = dirname(app.getPath('exe'))
+  const exePath = dirname(getPathSafe('exe'))
   const p = resolve(exePath, productIdentity.dataDirName)
   if (
     installSrc === 'win-x64-portable.tar.gz' ||
@@ -40,9 +72,6 @@ function getDataPath () {
 module.exports = {
   ...getDataPath(),
   productIdentity,
-  sshKeysPath: resolve(
-    app.getPath('home'),
-    '.ssh'
-  ),
+  sshKeysPath: process.env.sshKeysPath || resolve(getPathSafe('home'), '.ssh'),
   ...constants
 }
