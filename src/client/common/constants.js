@@ -1,10 +1,11 @@
 /**
  * constants
  */
-import logoPath1Ref from '@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-import logoPath2Ref from '@electerm/electerm-resource/res/imgs/electerm.png'
-import logoPath3Ref from '@electerm/electerm-resource/res/imgs/electerm-watermark.png'
+import logoPath1Ref from '../assets/brand/app-logo-shell-v2.png'
+import logoPath2Ref from '../assets/brand/splash-logo.png'
+import logoPath3Ref from '../assets/brand/dark-tech-background-v2.png'
 export const packInfo = typeof window.et.packInfo === 'undefined' ? window.pre.packInfo : window.et.packInfo
+export const productIdentity = typeof window.et.productIdentity === 'undefined' ? window.pre.productIdentity : window.et.productIdentity
 const buildConst = (props) => {
   return props.reduce((prev, key) => {
     return {
@@ -23,6 +24,7 @@ export const newBookmarkIdPrefix = 'new-bookmark'
 export const unexpectedPacketErrorDesc = 'Unexpected packet'
 export const noTerminalBgValue = '[🚫]'
 export const textTerminalBgValue = '[📝]'
+export const darkTechTextureBgValue = '[OpsTerm:dark-tech-texture]'
 export const sftpRetryInterval = 3000
 export const maxBookmarkGroupTitleLength = 33
 export const termControlHeight = 32
@@ -34,7 +36,7 @@ export const contextMenuHeight = 28
 export const contextMenuWidth = 280
 export const contextMenuPaddingTop = 10
 export const sftpControlHeight = 42 + 30
-export const sidebarWidth = 43
+export const sidebarWidth = 56
 export const maxHistory = 50
 export const maxTransport = 5
 export const maxSftpHistory = 20
@@ -103,7 +105,6 @@ export const settingMap = buildConst([
   'quickCommands',
   'addressBookmarks',
   'profiles',
-  'widgets',
   'workspaces'
 ])
 
@@ -182,28 +183,9 @@ export const commonParities = [
 
 export const maxBatchInput = 30
 export const windowControlWidth = 94
-export const baseUpdateCheckUrls = [
-  packInfo.homepage,
-  'https://gitee.com/github-zxdong262/electerm/raw/gh-pages'
-]
-export const syncTypes = buildConst([
-  'github',
-  'gitee',
-  'custom',
-  'cloud',
-  'webdav'
-])
-export const syncTokenCreateUrls = {
-  gitee: 'https://gitee.com/github-zxdong262/electerm/wikis/Create%20personal%20access%20token?sort_id=3028409',
-  github: 'https://github.com/electerm/electerm/wiki/Create-personal-access-token',
-  custom: 'https://github.com/electerm/electerm/wiki/Custom-sync-server',
-  cloud: 'https://electerm-cloud.html5beta.com',
-  webdav: 'https://github.com/electerm/electerm/wiki/WebDAV-sync'
-}
-export const settingSyncId = 'setting-sync'
+export const baseUpdateCheckUrls = packInfo.updateCheckBaseUrls || []
 export const settingTerminalId = 'setting-terminal'
 export const settingShortcutsId = 'setting-shortcuts'
-export const settingAiId = 'setting-ai'
 export const settingCommonId = 'setting-common'
 export const settingPasswordsId = 'setting-passwords'
 export const defaultEnvLang = 'en_US.UTF-8'
@@ -236,11 +218,10 @@ export const checkedKeysLsKey = 'checked-keys'
 export const quickCommandLabelsLsKey = 'quick-command-label'
 export const localAddrBookmarkLsKey = 'local-addr-bookmark-keys'
 export const dismissDelKeyTipLsKey = 'dismiss-del-key-tip'
-export const sshTunnelHelpLink = 'https://github.com/electerm/electerm/wiki/How-to-use-ssh-tunnel'
-export const proxyHelpLink = 'https://github.com/electerm/electerm/wiki/proxy-format'
-export const regexHelpLink = 'https://github.com/electerm/electerm/wiki/Terminal-keywords-highlight-regular-expression-exmaples'
-export const connectionHoppingWikiLink = 'https://github.com/electerm/electerm/wiki/Connection-Hopping-Behavior-Change-in-electerm-since-v1.50.65'
-export const aiConfigWikiLink = 'https://github.com/electerm/electerm/wiki/AI-model-config-guide'
+export const sshTunnelHelpLink = 'https://example.invalid/opsterm/docs/ssh-tunnel'
+export const proxyHelpLink = 'https://example.invalid/opsterm/docs/proxy'
+export const regexHelpLink = 'https://example.invalid/opsterm/docs/terminal-keywords'
+export const connectionHoppingWikiLink = 'https://example.invalid/opsterm/docs/connection-hopping'
 export const modals = {
   hide: 0,
   setting: 1
@@ -322,15 +303,6 @@ export const splitConfig = {
     handle: 2
   }
 }
-export const syncDataMaps = {
-  settings: ['config'],
-  bookmarks: ['bookmarks', 'bookmarkGroups'],
-  terminalThemes: ['terminalThemes'],
-  quickCommands: ['quickCommands'],
-  profiles: ['profiles'],
-  addressBookmarks: ['addressBookmarks'],
-  workspaces: ['workspaces']
-}
 export const terminalTypes = [
   'xterm-256color',
   'xterm-new',
@@ -345,4 +317,3 @@ export const terminalTypes = [
 export const sshConfigLoadKey = 'ssh-config-loaded'
 export const sshConfigKey = 'ignore-ssh-config'
 export const connectionHoppingWarnKey = 'connectionHoppingWarnned'
-export const syncServerDataKey = 'sync-server-data'

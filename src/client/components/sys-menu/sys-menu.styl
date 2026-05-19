@@ -1,84 +1,154 @@
+.sys-menu-popover
+  .ant-popover-inner
+    padding 0
+    border none
+    background transparent
+    box-shadow none
+  .ant-popover-inner-content
+    padding 0
+
 .context-menu
-  position: relative
-  width 280px
+  position relative
+  width 292px
+  padding 7px
+  border 1px solid rgba(255, 255, 255, .1)
+  border-radius 16px
+  color var(--textPrimary)
+  background rgba(12, 16, 24, .92)
+  box-shadow 0 26px 70px rgba(0, 0, 0, .46), 0 0 0 1px rgba(77, 227, 208, .04), inset 0 1px 0 rgba(255, 255, 255, .05)
+  backdrop-filter blur(24px)
+  overflow visible
+
+.context-menu-inner
+  position relative
 
 .context-item
   -webkit-app-region no-drag
   position relative
-  height 28px
-  line-height 28px
-  padding 0 16px
+  min-height 34px
+  display flex
+  align-items center
+  justify-content space-between
+  gap 14px
+  padding 0 10px
+  border-radius 11px
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease
+  .anticon
+    flex 0 0 18px
+    width 18px
+    margin-right 0
+    color currentColor
+    font-size 14px
   &:hover
-    background #08c
-    color #eee
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    color var(--textPrimary)
     cursor pointer
+    box-shadow inset 0 0 0 1px rgba(77, 227, 208, .08)
+  &.has-shortcut
+    padding-right 10px
   &.disabled
     color var(--text-disabled)
     &:hover
-      color #777
-      background #333
+      color var(--text-disabled)
+      background transparent
+      box-shadow none
       cursor not-allowed
   &.zoom-item
-    height 36px
-    line-height 36px
+    height 38px
+    padding 0 8px
     &:hover
       background transparent
+      box-shadow none
 
-.context-sub-text
-  position absolute
-  right 16px
-  top 0
-  color var(--text-light)
+.context-item-label
+  flex 1
+  min-width 0
+  display inline-flex
+  align-items center
+  gap 8px
 
-.context-menu
-  hr
-    margin 0
-    border none
-    border-bottom 1px solid var(--main-darker)
-.sub-context-menu
-  display none
-  width 200px
-  position absolute
-  left 100%
-  top 0
-  background var(--main)
-  box-shadow 0px 0px 3px 3px var(--main-darker)
-  max-height 300px
-  overflow-y scroll
-  color var(--text)
-.with-sub-menu
-  &:hover
-    .sub-context-menu
-      display block
-
-.sub-context-menu-item
-  cursor pointer
-  padding 5px 16px
+.context-item-text
+  min-width 0
   overflow hidden
   white-space nowrap
   text-overflow ellipsis
-  &:hover, &.active
-    background-color #08c
-    color #eee
-.bookmarks-sub-context-menu
-  width 380px
-  padding 20px 10px 10px 20px
 
-.menu-control
-  width 28px
-  height 28px
-  border-radius 30px
-  color var(--text-light)
-  font-size 16px
-  text-align center
-  display inline-block
-  line-height 28px
+.context-sub-text
+  flex 0 0 auto
+  max-width 104px
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+  color rgba(180, 190, 205, .72)
+  font-size 11px
+  text-align right
+  font-variant-numeric tabular-nums
+
+.with-sub-menu
+  padding-right 28px
+  &::after
+    content '›'
+    position absolute
+    right 10px
+    top 50%
+    transform translateY(-50%)
+    color rgba(180, 190, 205, .7)
+    font-size 16px
+    line-height 1
+
+.context-menu
+  hr
+    margin 7px 4px
+    border none
+    border-bottom 1px solid rgba(255, 255, 255, .065)
+
+.sub-context-menu
+  display none
+  width 232px
+  position absolute
+  left calc(100% + 8px)
+  top -6px
+  padding 7px
+  border 1px solid rgba(255, 255, 255, .1)
+  border-radius 16px
+  background rgba(12, 16, 24, .94)
+  box-shadow 0 24px 64px rgba(0, 0, 0, .44), 0 0 0 1px rgba(77, 227, 208, .04)
+  backdrop-filter blur(22px)
+  max-height 320px
+  overflow-y auto
+  color var(--textPrimary)
+  animation menuReveal .12s ease
+
+.sub-context-menu-item
   cursor pointer
-  &:hover
-    color var(--text)
-.is-main
-  .menu-control
-    img
-      border 1px solid var(--text-dark)
-      border-radius 28px
-      background #000
+  min-height 32px
+  padding 0 10px
+  border-radius 11px
+  display flex
+  align-items center
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, transform .16s ease
+  &:hover, &.active
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    color var(--textPrimary)
+    transform translateX(1px)
+
+.bookmarks-sub-context-menu
+  width 390px
+  padding 12px
+
+.with-sub-menu:hover
+  .sub-context-menu
+    display block
+
+@keyframes menuReveal
+  from
+    opacity 0
+    transform translateY(-3px) scale(.985)
+  to
+    opacity 1
+    transform translateY(0) scale(1)

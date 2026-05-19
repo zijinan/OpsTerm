@@ -119,9 +119,41 @@ function parseKnownHostsLine (line) {
   }
 }
 
+function readSshString (buffer, offset = 0) {
+  if (!Buffer.isBuffer(buffer) || offset + 4 > buffer.length) {
+    throw new Error('Unsupported key format')
+  }
+  const length = buffer.readUInt32BE(offset)
+  const start = offset + 4
+  const end = start + length
+  if (length <= 0 || end > buffer.length) {
+    throw new Error('Unsupported key format')
+  }
+  return {
+    value: buffer.subarray(start, end),
+    offset: end
+  }
+}
+
+function getRawHostKeyMeta (hostKey) {
+  const keyTypePart = readSshString(hostKey)
+  const keyType = keyTypePart.value.toString('utf8')
+  if (!/^(ssh-|ecdsa-|sk-)/.test(keyType)) {
+    throw new Error('Unsupported key format')
+  }
+  return {
+    keyType,
+    keyData: hostKey.toString('base64'),
+    sha256: crypto.createHash('sha256').update(hostKey).digest('base64')
+  }
+}
+
 function getHostKeyMeta (hostKey) {
   const parsed = parseKey(hostKey)
   if (parsed instanceof Error) {
+    if (Buffer.isBuffer(hostKey)) {
+      return getRawHostKeyMeta(hostKey)
+    }
     throw parsed
   }
   return {

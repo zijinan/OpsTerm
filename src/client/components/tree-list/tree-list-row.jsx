@@ -27,9 +27,10 @@ export default function TreeListRow (props) {
     onDragEnter,
     onDragLeave,
     onDragOver,
+    quickOpenItem,
     isHidden
   } = props
-  const { item, isGroup, parentId, depth } = row
+  const { item, isGroup, parentId, depth, hostMeta, groupMeta } = row
   const groupHasChildren = Boolean(
     item?.bookmarkIds?.length ||
     item?.bookmarkGroupIds?.length
@@ -43,6 +44,8 @@ export default function TreeListRow (props) {
     itemColor: item?.color,
     itemDescription: item?.description,
     itemLevel: item?.level,
+    hostMeta,
+    groupMeta,
     leftSidebarWidth,
     staticList,
     selectedItemId: activeItemId,
@@ -79,6 +82,7 @@ export default function TreeListRow (props) {
           editItem={editItem}
           addSubCat={addSubCat}
           duplicateItem={duplicateItem}
+          quickOpenItem={quickOpenItem}
         />
       </div>
     )
@@ -109,6 +113,7 @@ export default function TreeListRow (props) {
           editItem={editItem}
           addSubCat={addSubCat}
           duplicateItem={duplicateItem}
+          quickOpenItem={quickOpenItem}
         />
       </div>
     </div>

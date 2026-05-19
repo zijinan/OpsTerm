@@ -5,6 +5,7 @@ import {
   Input
 } from 'antd'
 import {
+  darkTechTextureBgValue,
   noTerminalBgValue,
   textTerminalBgValue
 } from '../../common/constants'
@@ -12,8 +13,13 @@ import defaultSettings from '../../common/default-setting'
 import NumberConfig from './number-config'
 import TextBgModal from './text-bg-modal.jsx'
 import Upload from '../common/upload'
+import message from '../common/message'
 
 const e = window.translate
+
+function isRemoteBackgroundPath (value = '') {
+  return /^(https?:)?\/\//i.test((value || '').trim())
+}
 
 export default function TerminalBackgroundConfig ({
   onChangeValue,
@@ -28,7 +34,13 @@ export default function TerminalBackgroundConfig ({
   const [showTextModal, setShowTextModal] = useState(false)
   const value = config[name]
   const defaultValue = defaultSettings[name]
-  const onChange = (v) => onChangeValue(v, name)
+  const onChange = (v) => {
+    if (isRemoteBackgroundPath(v)) {
+      message.warning('终端背景仅支持本地图片或内置低干扰背景，不加载远程 URL。', 6)
+      return
+    }
+    onChangeValue(v, name)
+  }
   const after = (
     <Upload
       beforeUpload={(file) => {
@@ -44,6 +56,10 @@ export default function TerminalBackgroundConfig ({
     {
       value: '',
       desc: e('default')
+    },
+    {
+      value: darkTechTextureBgValue,
+      desc: '低干扰暗色科技纹理'
     },
     {
       value: noTerminalBgValue,
@@ -176,35 +192,35 @@ export default function TerminalBackgroundConfig ({
           renderNumber(
             'terminalBackgroundFilterOpacity',
             numberOpts,
-            e('Opacity')
+            '透明度'
           )
         }
         {
           renderNumber(
             'terminalBackgroundFilterBlur',
             { ...numberOpts, min: 0, max: 50, step: 0.5 },
-            e('Blur')
+            '模糊'
           )
         }
         {
           renderNumber(
             'terminalBackgroundFilterBrightness',
             { ...numberOpts, min: 0, max: 10, step: 0.1 },
-            e('Brightness')
+            '亮度'
           )
         }
         {
           renderNumber(
             'terminalBackgroundFilterGrayscale',
             numberOpts,
-            e('Grayscale')
+            '灰度'
           )
         }
         {
           renderNumber(
             'terminalBackgroundFilterContrast',
             { ...numberOpts, min: 0, max: 10, step: 0.1 },
-            e('Contrast')
+            '对比度'
           )
         }
       </div>
@@ -221,7 +237,7 @@ export default function TerminalBackgroundConfig ({
     <div className='pd2b'>
       <div className='pd1b'>
         <Tooltip
-          title='eg: https://xx.com/xx.png or /path/to/xx.png'
+          title='仅支持本地图片路径或内置低干扰背景，不加载远程 URL'
         >
           <AutoComplete
             value={value}

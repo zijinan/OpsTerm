@@ -1,37 +1,163 @@
-
 .animate-fast
   animation-duration .2s
-.sidebar-panel
-  position absolute
-  left 0
-  top 0
-  bottom 0
-  z-index 200
-  width 0
-  overflow-y scroll
-  background var(--main)
-  .item-list-unit:hover
-    .list-item-remove
-      display none !important
-.sidebar-panel
-  top 36px
+
 .sidebar
   position absolute
   left 0
   top 0
-  width 36px
+  width 56px
   z-index 100
   bottom 0
-  background var(--main-dark)
-
+  background linear-gradient(180deg, rgba(8, 11, 18, .98), rgba(5, 7, 12, .98))
+  border-right 1px solid var(--borderSubtle)
+  box-shadow 10px 0 30px rgba(0, 0, 0, .26)
   .item-list
     padding-right 0
+
+.sidebar-bar
+  width 56px
+  height 100%
+  box-sizing border-box
+  display flex
+  flex-direction column
+  align-items center
+  padding 10px 8px
+  gap 8px
+
+.sidebar-brand
+  width 40px
+  height 40px
+  display flex
+  align-items center
+  justify-content center
+  margin-bottom 10px
+
+.sidebar-nav-main
+.sidebar-nav-bottom
+  width 100%
+  display flex
+  flex-direction column
+  align-items center
+  gap 6px
+
+.sidebar-nav-bottom
+  margin-top auto
+  padding-top 10px
+  border-top 1px solid rgba(255, 255, 255, .07)
+
+.control-icon-wrap
+  width 40px
+  height 40px
+  padding 0
+  display flex
+  align-items center
+  justify-content center
+  position relative
+  border 1px solid transparent
+  border-radius 13px
+  color var(--textSecondary)
+  transition color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease
+  &::before
+    content ''
+    position absolute
+    inset 6px
+    border-radius 10px
+    background var(--accentGlow)
+    opacity 0
+    filter blur(12px)
+    transition opacity .18s ease
+  &.active
+    color var(--textPrimary)
+    border-color rgba(77, 227, 208, .34)
+    background linear-gradient(135deg, rgba(77, 227, 208, .14), rgba(124, 183, 255, .06))
+    box-shadow inset 0 0 0 1px rgba(255, 255, 255, .04), 0 10px 28px rgba(0, 0, 0, .28)
+    &::before
+      opacity .65
+  &:hover
+    color var(--textPrimary)
+    border-color rgba(255, 255, 255, .12)
+    background rgba(255, 255, 255, .06)
+    transform translateY(-1px)
+  .control-icon
+    position relative
+    z-index 1
+    color currentColor
+    cursor pointer
+
+.control-icon-text
+  color var(--text)
+  &:hover
+    color var(--success)
+
+.btns
+  background transparent
+  border-color transparent
+  .open-about-icon
+    color currentColor
+
+.btns .upgrade-icon
+  color var(--success)
+
+.menu-control
+  width 40px
+  height 40px
+  border-radius 14px
+  display inline-flex
+  align-items center
+  justify-content center
+  cursor pointer
+  background rgba(255, 255, 255, .05)
+  border 1px solid rgba(255, 255, 255, .08)
+  box-shadow inset 0 0 0 1px rgba(255, 255, 255, .03), 0 12px 28px rgba(0, 0, 0, .32)
+  transition transform .18s ease, box-shadow .18s ease, border-color .18s ease
+  img
+    width 30px
+    height 30px
+    border-radius 10px
+    object-fit cover
+  &:hover
+    transform translateY(-1px)
+    border-color rgba(77, 227, 208, .36)
+    box-shadow 0 0 0 1px rgba(77, 227, 208, .14), 0 16px 34px rgba(0, 0, 0, .38)
+
+.is-main
+  .menu-control
+    img
+      border none
+      background transparent
+
+.sidebar-list
+  position absolute
+  left 56px
+  top 0
+  bottom 0
+  z-index 200
+  width 0
+
+.sidebar-panel
+  position absolute
+  left 0
+  top 44px
+  bottom 0
+  z-index 200
+  width 0
+  overflow-y scroll
+  color var(--text)
+  background rgba(13, 17, 26, .94)
+  border-right 1px solid var(--borderSubtle)
+  box-shadow 18px 0 45px rgba(0, 0, 0, .34)
+  backdrop-filter blur(20px)
+  .item-list-unit:hover
+    .list-item-remove
+      display none !important
+
 .sidebar-pin-top
   position absolute
   left 0
   right 0
   top 0
   height 112px
+
 .sidebar-panel-bookmarks
 .sidebar-panel-history
   position absolute
@@ -52,80 +178,53 @@
     flex-shrink 0
     display flex
     align-items center
-    border-bottom 1px solid var(--border)
+    border-bottom 1px solid var(--borderSubtle)
     position sticky
     top 0
     z-index 10
-    background var(--main)
+    background var(--surface)
     .history-clear-icon
       margin-left auto
       margin-right 0
-      color var(--text-dark)
+      color var(--textSecondary)
       &:hover
         color var(--error)
   .history-body
     flex 1
     overflow-y auto
     overflow-x hidden
+
 .not-system-ui.is-mac
   .sidebar-bar
-    margin-top 20px
+    padding-top 30px
+
 .type-bookmarks
   .bookmarks-panel
     width 100%
+
 .type-history
   .history-panel
     width 100%
-.control-icon-text
-  color var(--text)
-  &:hover
-    color var(--success)
-.control-icon-wrap
-  padding 14px 0
-  text-align center
-  &.active
-    .control-icon
-      color var(--text-light)
-  .control-icon
-    color var(--text-dark)
-    cursor pointer
-    &:hover
-      color var(--text-light)
-.sidebar-list
-  position absolute
-  left 43px
-  top 0
-  bottom 0
-  z-index 200
-  width 0
 
 .pinned
   .sidebar-list
     top 0
     .sidebar-panel
       top 0
-      padding-top 36px
+      padding-top 44px
   .drag-handle
     display block
   .sidebar-panel
     .pinned
       color var(--success)
-//btns
-.btns
-  background var(--main-dark)
-  border-color var(--primary)
-  .open-about-icon
-    color var(--text-dark)
-    &:hover
-      color var(--text-light)
 
-.btns .upgrade-icon
-  color var(--success)
 .close-info-modal
   cursor pointer
   &:hover
     color var(--text-light)
+
 .logo-filter
   filter invert(80%)
+
 .sidebar-inner
   padding-right 8px

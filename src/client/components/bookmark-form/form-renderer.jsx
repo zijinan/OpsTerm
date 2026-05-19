@@ -21,6 +21,9 @@ import testCon from '../../common/test-connection'
 import newTerm from '../../common/new-terminal'
 import { isValidIP } from '../../common/is-ip'
 import { action as manateAction } from 'manate'
+import hostTreeView from '../../common/host-tree-view'
+
+const { redactSecretText } = hostTreeView
 
 export default function FormRenderer ({ config, props }) {
   const initialValues = config.initValues(props)
@@ -67,7 +70,7 @@ export default function FormRenderer ({ config, props }) {
       )
       return bg
     })
-    message.success('OK', 3)
+    message.success('成功', 3)
   })
 
   const setNewItem = (settingItem = getInitItem([], settingMap.bookmarks)) => {
@@ -126,14 +129,14 @@ export default function FormRenderer ({ config, props }) {
     const res = await testCon(options)
       .then(r => r)
       .catch((e) => {
-        msg = e.message
+        msg = redactSecretText(e.message, options)
         return false
       })
     setTesting(false)
     if (res) {
-      message.success('connection ok')
+      message.success('连接成功')
     } else {
-      const err = 'connection fails' +
+      const err = '连接失败' +
         (msg ? `: ${msg}` : '')
       message.error(err)
     }
@@ -152,7 +155,7 @@ export default function FormRenderer ({ config, props }) {
 
   const handleSubmit = async (evt, res, isTest = false) => {
     if (res.enableSsh === false && res.enableSftp === false) {
-      return message.warning('SSH and SFTP all disabled')
+      return message.warning('SSH 和 SFTP 不能同时禁用')
     }
     const obj = {
       ...props.formData,

@@ -4,7 +4,7 @@
 
 import { dbNames, getData, fetchInitData } from '../common/db'
 import parseInt10 from '../common/parse-int10'
-import { infoTabs, statusMap, defaultEnvLang } from '../common/constants'
+import { infoTabs, statusMap, defaultEnvLang, packInfo } from '../common/constants'
 import fs from '../common/fs'
 import generate from '../common/id-with-stamp'
 import { refsStatic } from '../components/common/ref'
@@ -206,18 +206,9 @@ export default (Store) => {
       },
       1000
     )
-    setTimeout(
-      () => {
-        store.autoSyncReady = true
-      },
-      2000
-    )
-    if (store.config.checkUpdateOnStart) {
+    if (packInfo.autoUpdateCheckEnabled !== false && store.config.checkUpdateOnStart) {
       store.onCheckUpdate(false)
     }
-    store.startAutoRunWidgets().catch(err => {
-      console.error('Failed to start autorun widgets:', err)
-    })
   }
   Store.prototype.initCommandLine = async function () {
     const opts = await window.pre.runGlobalAsync('initCommandLine')

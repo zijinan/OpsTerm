@@ -232,6 +232,26 @@ function splitRoundKeyboardInteractiveAuth (rounds = []) {
 }
 
 function startAgent () {
+  if (process.platform === 'win32') {
+    const env = {
+      ...process.env,
+      SSH_AUTH_SOCK: '\\\\.\\pipe\\openssh-ssh-agent',
+      SSH_AGENT_PID: ''
+    }
+    return {
+      env,
+      addedKeys: [],
+      addKey (keyPath) {
+        runCommand('ssh-add', [keyPath], { env })
+        this.addedKeys.push(keyPath)
+      },
+      kill () {
+        for (const keyPath of this.addedKeys) {
+          runCommand('ssh-add', ['-d', keyPath], { env })
+        }
+      }
+    }
+  }
   const socketPath = path.join(os.tmpdir(), `ea-${process.pid}-${Date.now()}.sock`)
   const output = runCommand('ssh-agent', ['-a', socketPath, '-s'])
   const sock = output.match(/SSH_AUTH_SOCK=([^;]+)/)
@@ -249,6 +269,9 @@ function startAgent () {
 
   return {
     env,
+    addKey (keyPath) {
+      runCommand('ssh-add', [keyPath], { env })
+    },
     kill () {
       runCommand('ssh-agent', ['-k'], { env })
     }
@@ -434,7 +457,7 @@ describe('session-ssh auth flows', () => {
     })
 
     try {
-      runCommand('ssh-add', [keyPair.keyPath], { env: agent.env })
+      agent.addKey(keyPair.keyPath)
       setEnvVar('SSH_AUTH_SOCK', agent.env.SSH_AUTH_SOCK)
       setEnvVar('SSH_AGENT_PID', agent.env.SSH_AGENT_PID)
 

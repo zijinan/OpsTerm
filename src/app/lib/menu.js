@@ -157,14 +157,14 @@ function buildMenu () {
           label: e('reportIssue'),
           click () {
             shell
-              .openExternal('https://github.com/electerm/electerm/issues/new')
+              .openExternal(packInfo.knownIssuesLink || packInfo.bugs?.url || packInfo.homepage)
           }
         },
         {
-          label: 'github',
+          label: e('homepage'),
           click () {
             shell
-              .openExternal('https://github.com/electerm/electerm')
+              .openExternal(packInfo.homepage)
           }
         },
         {

@@ -1,56 +1,28 @@
 {
-  "appId": "org.electerm.electerm",
+  "appId": "com.zijin.opsterm",
   "directories": {
     "app": "work/app",
     "output": "dist",
-    "buildResources": "node_modules/@electerm/electerm-resource/build-res"
+    "buildResources": "build/brand"
   },
   "electronLanguages": ["en-US"],
   "asar": true,
   "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
   "win": {
     "target": ["tar.gz", "appx", "nsis"],
-    "icon": "node_modules/@electerm/electerm-resource/build/icons-win.ico",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    }
+    "icon": "build/brand/icons-win.ico"
   },
   "protocols": [
     {
-      "name": "SSH Protocol",
-      "schemes": ["ssh"]
-    },
-    {
-      "name": "Telnet Protocol",
-      "schemes": ["telnet"]
-    },
-    {
-      "name": "RDP Protocol",
-      "schemes": ["rdp"]
-    },
-    {
-      "name": "VNC Protocol",
-      "schemes": ["vnc"]
-    },
-    {
-      "name": "Serial Protocol",
-      "schemes": ["serial"]
-    },
-    {
-      "name": "Spice Protocol",
-      "schemes": ["spice"]
-    },
-    {
-      "name": "Electerm Protocol",
-      "schemes": ["electerm"]
+      "name": "OpsTerm Protocol",
+      "schemes": ["opsterm"]
     }
   ],
   "appx": {
-    "applicationId": "electerm",
-    "identityName": "64159ZHAOXudong.electerm",
+    "applicationId": "opsterm",
+    "identityName": "Zijin.OpsTerm",
     "publisher": "CN=9F481654-170A-434C-8259-984D2EB1FD7F",
-    "publisherDisplayName": "ZHAO Xudong"
+    "publisherDisplayName": "OpsTerm Maintainers"
   },
   "nsis": {
     "oneClick": false,
@@ -60,11 +32,7 @@
   "mac": {
     "category": "public.app-category.developer-tools",
     "target": "dmg",
-    "icon": "node_modules/@electerm/electerm-resource/build/icons.icns",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    },
+    "icon": "build/brand/icons.icns",
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
     "entitlements": "./build/entitlements.plist",
@@ -87,24 +55,16 @@
   },
   "linux": {
     "category": "Development;System;TerminalEmulator",
-    "icon": "node_modules/@electerm/electerm-resource/res/imgs",
+    "icon": "build/brand/icons-linux",
     "target": [
       "rpm",
       "deb",
       "tar.gz",
       "snap"
-    ],
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    }
+    ]
   },
   "snap": {
-    "confinement": "classic",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    }
+    "confinement": "classic"
   },
   "deb": {
     "afterInstall": "build/bin/linux-deb-after-build.sh"

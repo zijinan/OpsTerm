@@ -83,7 +83,7 @@ export default function TermInteractive () {
         key={prompt + i}
         label={prompt}
         rules={[{
-          required: true, message: 'required'
+          required: true, message: '请填写此项'
         }]}
       >
         <div>

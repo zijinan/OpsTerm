@@ -33,19 +33,24 @@ export default class BatchInput extends Component {
     clearTimeout(this.timer)
   }
 
-  handleEnter = (e) => {
+  handleEnter = async (e) => {
     const { batchInputSelectedTabIds } = window.store
     const { cmd } = this.state
+    const targetIds = Array.from(batchInputSelectedTabIds)
     if (!cmd.trim()) {
       return
     }
+    e.preventDefault()
+    e.stopPropagation()
+    const result = await this.props.input(cmd, targetIds)
+    if (result?.cancelled) {
+      return
+    }
     window.store.addBatchInput(cmd)
-    this.props.input(cmd, Array.from(batchInputSelectedTabIds))
     this.setState({
       cmd: '',
       open: false
     })
-    e.stopPropagation()
   }
 
   handleChange = (v = '') => {
@@ -129,6 +134,22 @@ export default class BatchInput extends Component {
     })
   }
 
+  renderTargetSummary = () => {
+    const {
+      batchInputSelectedTabIds
+    } = this.props
+    const count = batchInputSelectedTabIds?.size || batchInputSelectedTabIds?.length || 0
+
+    return (
+      <span
+        className='batch-input-target-summary'
+        title={`${count} 个已选终端目标`}
+      >
+        {count} 个目标
+      </span>
+    )
+  }
+
   render () {
     const { cmd, open, enter } = this.state
     const {
@@ -189,6 +210,7 @@ export default class BatchInput extends Component {
               {...textAreaProps}
             />
           </AutoComplete>
+          {this.renderTargetSummary()}
           <TabSelect {...tabSelectProps} />
         </span>
       </span>

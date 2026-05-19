@@ -1,9 +1,10 @@
 
 .tabs
   position relative
-  height 36px
+  height 44px
   overflow hidden
-  background var(--main-dark)
+  background linear-gradient(180deg, var(--surface), var(--background))
+  border-bottom 1px solid var(--borderSubtle)
   z-index 12
   ::-webkit-scrollbar
     width 0
@@ -22,10 +23,10 @@
 .tabs-inner
   position relative
   z-index 2
-  padding 0
+  padding 7px 8px 0
   margin-top 0
   display inline-block
-  height 36px
+  height 44px
   overflow-x scroll
   overflow-y hidden
 
@@ -36,27 +37,39 @@
   vertical-align middle
   cursor pointer
   position relative
-  padding 0 14px
-  min-width 100px
-  max-width 200px
-  line-height 36px
-  margin 0 1px 0 0
-  border-radius 3px 3px 0 0
-  background var(--main-dark)
+  padding 0 12px
+  min-width 92px
+  max-width 190px
+  height 30px
+  line-height 30px
+  margin 0 4px 0 0
+  border 1px solid rgba(255, 255, 255, .06)
+  border-radius 999px
+  background rgba(255, 255, 255, .035)
   text-align center
-  color var(--text-dark)
+  color var(--textSecondary)
+  box-shadow inset 0 1px 0 rgba(255, 255, 255, .03)
+  transition background .16s ease, color .16s ease, box-shadow .16s ease, border-color .16s ease, transform .16s ease
   &.tab-last
-    margin-right 5px
+    margin-right 8px
   .tab-close
     display none
   &.active
-    color var(--text)
-    background var(--main)
+    color var(--textPrimary)
+    border-color rgba(77, 227, 208, .28)
+    background linear-gradient(135deg, rgba(77, 227, 208, .13), rgba(124, 183, 255, .07))
+    box-shadow 0 0 0 1px rgba(77, 227, 208, .05), 0 10px 24px rgba(0, 0, 0, .2)
   &.active-all
-    font-weight bold
+    font-weight 600
     .tab-count
-      border-radius 15px
-      font-weight bold
+      background var(--primary)
+      color #fff
+      font-weight 600
+  &:hover
+    color var(--textPrimary)
+    border-color rgba(255, 255, 255, .12)
+    background rgba(255, 255, 255, .07)
+    transform translateY(-1px)
   &:hover
     .tab-close
       display block
@@ -64,10 +77,12 @@
     position absolute
     content ''
     left -2px
-    top 0
-    width 1px
-    border 1px dashed var(--text-dark)
-    height 36px
+    top 4px
+    width 2px
+    border none
+    border-radius 2px
+    background var(--primary)
+    height 30px
 @keyframes blink
   0%
     background-color #e0e0e0
@@ -80,10 +95,10 @@
 .tab-traffic
 .tab-status
   position absolute
-  left 2px
-  top 2px
-  width 5px
-  height 5px
+  left 7px
+  top 9px
+  width 6px
+  height 6px
   border-radius 5px
   background-color var(--text-dark)
   &.success
@@ -93,9 +108,9 @@
   &.processing
     background-color var(--primary)
 .tab-traffic
-  left 10px
+  left 15px
   width 5px
-  border-radius 0
+  border-radius 5px
   background-color var(--success)
   animation blink 2s infinite
 .tab-terminal-feed
@@ -104,8 +119,8 @@
   border-radius 0
   color var(--success)
   font-size 12px
-  left 2px
-  top 24px
+  left 7px
+  top 18px
   background none
   background-color transparent !important
   animation blink 2s infinite
@@ -113,10 +128,10 @@
     color var(--warn)
 .tab-close
   position absolute
-  right 5px
+  right 7px
   cursor pointer
   top 50%
-  background var(--main)
+  background rgba(0, 0, 0, .34)
   margin-top -8px
   border-radius 100%
   color var(--text)
@@ -131,7 +146,7 @@
 .tabs-add-btn
   display inline-block
   vertical-align middle
-  margin 0 3px 0 3px
+  margin 0 4px
   &.empty
     font-size 20px
     margin-left 20px
@@ -140,10 +155,10 @@
     color var(--text-light)
 .tabs-extra
   position absolute
-  height 40px
+  height 44px
   top 0
   right 0
-  line-height 40px
+  line-height 44px
   z-index 20
 
   .tabs-dd-icon
@@ -158,13 +173,13 @@
   z-index 900
   border-radius 0 0 3px 3px
   padding 0
-  background var(--main)
+  background transparent
   -webkit-app-region no-drag
 
 .window-control-box
   display inline-block
-  padding 5px 10px
-  color var(--text)
+  padding 9px 10px
+  color var(--textSecondary)
   &:hover
     color var(--primary)
     cursor pointer
@@ -212,10 +227,325 @@
   font-size 14px
 
 .tab-count
-  border-radius 10px 2px 2px 10px
-  padding 0 4px
-  height 20px
-  line-height 21px
+  border-radius 999px
+  padding 0 5px
+  height 18px
+  line-height 18px
+  background rgba(255, 255, 255, .08)
+
+.workspace-toolbar
+  position absolute
+  right 118px
+  top 6px
+  height 32px
+  z-index 18
+  display flex
+  align-items center
+  gap 8px
+  max-width calc(100% - 260px)
+  color var(--textSecondary)
+
+.workspace-search
+.workspace-command-btn
+.workspace-status
+  height 32px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 999px
+  color var(--textSecondary)
+  background rgba(255, 255, 255, .04)
+  box-shadow inset 0 1px 0 rgba(255, 255, 255, .04)
+  -webkit-app-region no-drag
+
+.workspace-search
+  min-width 240px
+  display flex
+  align-items center
+  gap 8px
+  padding 0 10px
+  cursor pointer
+  text-align left
+  transition color .16s ease, background .16s ease, border-color .16s ease
+  span
+    flex 1
+    min-width 0
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+    font-size 12px
+  .workspace-search-chip
+    flex 0 0 auto
+    max-width 78px
+    overflow hidden
+    text-overflow ellipsis
+    white-space nowrap
+    padding 2px 7px
+    border-radius 999px
+    border 1px solid rgba(255, 255, 255, .08)
+    color var(--accent)
+    background rgba(77, 227, 208, .08)
+    font-size 10px
+    font-family inherit
+  &:hover
+    color var(--textPrimary)
+    border-color rgba(77, 227, 208, .28)
+    background rgba(77, 227, 208, .08)
+
+.workspace-command-btn
+  min-width 104px
+  padding 0 10px
+  display inline-flex
+  align-items center
+  justify-content center
+  gap 7px
+  cursor pointer
+  font-size 12px
+  transition color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease
+  span
+    max-width 60px
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+  &:hover
+    color var(--textPrimary)
+    border-color rgba(77, 227, 208, .26)
+    background rgba(77, 227, 208, .08)
+    transform translateY(-1px)
+
+.workspace-status
+  display inline-flex
+  align-items center
+  gap 6px
+  padding 0 10px
+  font-size 11px
+  white-space nowrap
+  &.secure
+    color var(--success)
+  &.transfer
+    color var(--textSecondary)
+  &.danger
+    color var(--error)
+
+.workspace-status-dot
+  width 7px
+  height 7px
+  border-radius 50%
+  background var(--text-disabled)
+  &.ok
+    background var(--success)
+    box-shadow 0 0 12px rgba(61, 220, 151, .72)
+
+.workspace-launcher-popover
+  .ant-popover-inner
+    overflow hidden
+    border-radius 16px
+    border 1px solid rgba(255, 255, 255, .1)
+    background rgba(12, 16, 24, .92)
+    box-shadow 0 26px 70px rgba(0, 0, 0, .46), 0 0 0 1px rgba(77, 227, 208, .05)
+    backdrop-filter blur(18px)
+  .ant-popover-inner-content
+    padding 0
+  .ant-popover-arrow-content
+    background rgba(12, 16, 24, .92)
+
+.workspace-launcher
+  width 520px
+  padding 14px
+  color var(--textSecondary)
+
+.workspace-launcher-head
+  display flex
+  align-items center
+  justify-content space-between
+  gap 12px
+  margin-bottom 12px
+  b
+    display block
+    color var(--textPrimary)
+    font-size 14px
+    line-height 20px
+  span
+    display block
+    margin-top 2px
+    color var(--textSecondary)
+    font-size 12px
+
+.workspace-launcher-command
+  flex 0 0 auto
+  display inline-flex
+  align-items center
+  gap 7px
+  height 30px
+  padding 0 10px
+  border 1px solid rgba(77, 227, 208, .2)
+  border-radius 999px
+  color var(--textPrimary)
+  background linear-gradient(135deg, rgba(77, 227, 208, .14), rgba(124, 183, 255, .08))
+  cursor pointer
+  transition transform .16s ease, border-color .16s ease, background .16s ease
+  &:hover
+    transform translateY(-1px)
+    border-color rgba(77, 227, 208, .38)
+    background linear-gradient(135deg, rgba(77, 227, 208, .2), rgba(124, 183, 255, .11))
+
+.workspace-launcher-search-input
+  margin-bottom 10px
+  &.ant-input-affix-wrapper
+    height 36px
+    border-radius 12px
+    border-color rgba(255, 255, 255, .08)
+    background rgba(255, 255, 255, .045)
+    color var(--textPrimary)
+    box-shadow none
+    &:hover
+    &.ant-input-affix-wrapper-focused
+      border-color rgba(77, 227, 208, .28)
+      box-shadow 0 0 0 2px rgba(77, 227, 208, .08)
+    .ant-input
+      background transparent
+      color var(--textPrimary)
+    .ant-input-prefix
+      color var(--textSecondary)
+
+.workspace-launcher-quick
+  margin-bottom 12px
+  border 1px solid rgba(255, 255, 255, .07)
+  border-radius 14px
+  background rgba(0, 0, 0, .15)
+  .ant-space-compact
+    padding 0 !important
+  .ant-btn
+  .ant-input
+    height 34px
+    border-color rgba(255, 255, 255, .08)
+    background rgba(255, 255, 255, .035)
+    color var(--textPrimary)
+  .ant-input::placeholder
+    color var(--textSecondary)
+
+.workspace-launcher-grid
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  gap 12px
+
+.workspace-launcher-section
+  min-width 0
+
+.workspace-launcher-section-title
+  display flex
+  align-items center
+  gap 7px
+  margin 0 0 7px
+  color var(--textPrimary)
+  font-size 12px
+  font-weight 600
+
+.workspace-launcher-row
+  position relative
+  width 100%
+  min-height 46px
+  display flex
+  align-items center
+  gap 9px
+  padding 8px 8px 8px 10px
+  border 1px solid rgba(255, 255, 255, .06)
+  border-radius 12px
+  color var(--textSecondary)
+  background rgba(255, 255, 255, .035)
+  cursor pointer
+  text-align left
+  transition transform .16s ease, background .16s ease, border-color .16s ease
+  & + .workspace-launcher-row
+    margin-top 6px
+  &:hover
+    transform translateY(-1px)
+    border-color rgba(77, 227, 208, .26)
+    background rgba(77, 227, 208, .08)
+
+.workspace-launcher-row-dot
+  position absolute
+  left 6px
+  top 9px
+  width 6px
+  height 6px
+  border-radius 50%
+  background var(--text-disabled)
+  &.ok
+  &.success
+    background var(--success)
+  &.warning
+    background var(--warning)
+  &.error
+    background var(--error)
+
+.workspace-launcher-row-icon
+  flex 0 0 auto
+  width 24px
+  height 24px
+  display inline-flex
+  align-items center
+  justify-content center
+  border-radius 9px
+  color var(--accent)
+  background rgba(77, 227, 208, .09)
+
+.workspace-launcher-row-main
+  flex 1
+  min-width 0
+  b
+    display block
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+    color var(--textPrimary)
+    font-size 12px
+    line-height 16px
+  span
+    display block
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+    color var(--textSecondary)
+    font-size 11px
+    line-height 14px
+
+.workspace-launcher-row-kind
+  flex 0 0 auto
+  max-width 54px
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+  border-radius 999px
+  padding 2px 6px
+  color var(--accent)
+  background rgba(77, 227, 208, .08)
+  font-size 10px
+
+.workspace-launcher-empty
+  min-height 46px
+  display flex
+  align-items center
+  padding 0 10px
+  border 1px dashed rgba(255, 255, 255, .08)
+  border-radius 12px
+  color var(--textSecondary)
+  background rgba(255, 255, 255, .025)
+  font-size 12px
+
+@media (max-width: 1180px)
+  .workspace-status
+    display none
+
+@media (max-width: 1040px)
+  .workspace-command-btn span
+    display none
+  .workspace-command-btn
+    min-width 32px
+    width 32px
+    padding 0
+
+@media (max-width: 900px)
+  .workspace-toolbar
+    display none
 
 .ssh-tunnel-list-wrapper
   max-height 300px
@@ -223,31 +553,49 @@
 
 // Layout and Workspace dropdown styles
 .layout-workspace-dropdown
-  background var(--main)
-  border-radius 4px
-  box-shadow 0 2px 8px rgba(0, 0, 0, 0.15)
-  min-width 200px
-  padding 8px
+  background rgba(12, 16, 24, .92)
+  border 1px solid rgba(255, 255, 255, .1)
+  border-radius 16px
+  box-shadow 0 26px 70px rgba(0, 0, 0, .46), 0 0 0 1px rgba(77, 227, 208, .04), inset 0 1px 0 rgba(255, 255, 255, .05)
+  backdrop-filter blur(24px)
+  min-width 220px
+  padding 9px
   .ant-tabs-nav
     margin-bottom 8px
+    &:before
+      border-bottom 1px solid rgba(255, 255, 255, .065)
+  .ant-tabs-tab
+    color var(--textSecondary)
+    font-size 12px
+    transition color .16s ease
+    &:hover
+      color var(--textPrimary)
+  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn
+    color var(--accent)
+  .ant-tabs-ink-bar
+    background var(--accent)
 
 .layout-menu-content
   max-height 300px
   overflow-y auto
 
 .layout-menu-item
-  padding 6px 12px
+  min-height 34px
+  padding 0 10px
   cursor pointer
-  border-radius 4px
+  border-radius 11px
   display flex
   align-items center
   gap 8px
-  color var(--text)
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, box-shadow .16s ease
   &:hover
-    background var(--main-dark)
+    color var(--textPrimary)
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    box-shadow inset 0 0 0 1px rgba(77, 227, 208, .08)
   &.active
-    background var(--primary)
-    color #fff
+    color var(--textPrimary)
+    background rgba(77, 227, 208, .12)
 
 .workspace-menu-content
   max-height 300px
@@ -262,15 +610,19 @@
   gap 4px
 
 .workspace-item
-  padding 6px 12px
+  min-height 34px
+  padding 0 10px
   cursor pointer
-  border-radius 4px
+  border-radius 11px
   display flex
   align-items center
   justify-content space-between
-  color var(--text)
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, box-shadow .16s ease
   &:hover
-    background var(--main-dark)
+    color var(--textPrimary)
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    box-shadow inset 0 0 0 1px rgba(77, 227, 208, .08)
   .workspace-delete-icon
     opacity 0
     color var(--text-dark)

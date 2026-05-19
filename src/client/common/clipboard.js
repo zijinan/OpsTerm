@@ -29,7 +29,7 @@ export const copy = (str) => {
 }
 
 export const cut = (str, itemTitle = '') => {
-  message.success('Cutted ' + itemTitle, 2)
+  message.success('已剪切 ' + itemTitle, 2)
   window.pre.writeClipboard(str)
 }
 

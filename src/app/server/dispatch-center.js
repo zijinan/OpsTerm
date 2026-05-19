@@ -7,7 +7,6 @@ const fs = require('./fs')
 const log = require('../common/log')
 const { Upgrade } = require('./download-upgrade')
 const fetch = require('./fetch')
-const sync = require('./sync')
 const {
   createTerm,
   testTerm,
@@ -74,7 +73,12 @@ const initWs = function (app) {
         if (action === 'fetch') {
           fetch(ws, msg)
         } else if (action === 'sync') {
-          sync(ws, msg)
+          ws.s({
+            error: {
+              message: 'Setting sync has been removed from OpsTerm.'
+            },
+            id: msg.id
+          })
         } else if (action === 'fs') {
           fs(ws, msg)
         } else if (action === 'create-terminal') {

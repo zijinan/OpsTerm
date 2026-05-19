@@ -31,6 +31,16 @@ describe('bookmarks', function () {
     await client.hasElem(sel)
     const text = await client.getText(sel)
     expect(text).equal(e('bookmarks'))
+    const newBookmarkDefaults = await client.evaluate(() => {
+      return {
+        type: window.store.settingItem.type,
+        enableSsh: window.store.settingItem.enableSsh,
+        enableSftp: window.store.settingItem.enableSftp
+      }
+    })
+    expect(newBookmarkDefaults.type).equal('ssh')
+    expect(newBookmarkDefaults.enableSsh).equal(true)
+    expect(newBookmarkDefaults.enableSftp).equal(true)
 
     log('auto focus works')
     await client.hasFocus('.setting-wrap #ssh-form_host')

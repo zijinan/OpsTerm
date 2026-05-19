@@ -1,6 +1,6 @@
 /**
- * MCP (Model Context Protocol) handler for store
- * Handles IPC requests from the MCP server widget
+ * Internal operation helpers shared by batch operations and transfer flows.
+ * External MCP/widget IPC was removed from OpsTerm.
  */
 
 import uid from '../common/uid'
@@ -13,163 +13,6 @@ import {
 } from '../components/sftp/file-read'
 
 export default Store => {
-  // Initialize MCP handler - called when MCP widget is started
-  Store.prototype.initMcpHandler = function () {
-    const { ipcOnEvent } = window.pre
-    // Listen for MCP requests from main process
-    ipcOnEvent('mcp-request', (event, request) => {
-      const { requestId, action, data } = request
-      if (action === 'tool-call') {
-        window.store.handleMcpToolCall(requestId, data.toolName, data.args)
-      }
-    })
-  }
-
-  // Handle individual tool calls
-  Store.prototype.handleMcpToolCall = async function (requestId, toolName, args) {
-    const { store } = window
-
-    try {
-      let result
-
-      switch (toolName) {
-        // Bookmark operations
-        case 'list_bookmarks':
-          result = store.mcpListBookmarks(args)
-          break
-        case 'get_bookmark':
-          result = store.mcpGetBookmark(args)
-          break
-        case 'add_bookmark':
-          result = await store.mcpAddBookmark(args)
-          break
-        case 'edit_bookmark':
-          result = store.mcpEditBookmark(args)
-          break
-        case 'delete_bookmark':
-          result = store.mcpDeleteBookmark(args)
-          break
-        case 'open_bookmark':
-          result = store.mcpOpenBookmark(args)
-          break
-
-        // Bookmark group operations
-        case 'list_bookmark_groups':
-          result = store.mcpListBookmarkGroups()
-          break
-        case 'add_bookmark_group':
-          result = await store.mcpAddBookmarkGroup(args)
-          break
-        /*
-        case 'list_quick_commands':
-          result = store.mcpListQuickCommands()
-          break
-        case 'add_quick_command':
-          result = store.mcpAddQuickCommand(args)
-          break
-        case 'run_quick_command':
-          result = store.mcpRunQuickCommand(args)
-          break
-        case 'delete_quick_command':
-          result = store.mcpDeleteQuickCommand(args)
-          break
-          */
-        // Tab operations
-        case 'list_tabs':
-          result = store.mcpListTabs()
-          break
-        case 'get_active_tab':
-          result = store.mcpGetActiveTab()
-          break
-        case 'switch_tab':
-          result = store.mcpSwitchTab(args)
-          break
-        case 'close_tab':
-          result = store.mcpCloseTab(args)
-          break
-        case 'reload_tab':
-          result = store.mcpReloadTab(args)
-          break
-        case 'duplicate_tab':
-          result = store.mcpDuplicateTab(args)
-          break
-        case 'open_local_terminal':
-          result = store.mcpOpenLocalTerminal()
-          break
-
-        // Terminal operations
-        case 'send_terminal_command':
-          result = store.mcpSendTerminalCommand(args)
-          break
-        case 'get_terminal_selection':
-          result = store.mcpGetTerminalSelection(args)
-          break
-        case 'get_terminal_output':
-          result = store.mcpGetTerminalOutput(args)
-          break
-        case 'wait_for_terminal_idle':
-          result = await store.mcpWaitForTerminalIdle(args)
-          break
-
-        // SFTP operations
-        case 'sftp_list':
-          result = await store.mcpSftpList(args)
-          break
-        case 'sftp_del':
-          result = await store.mcpSftpDel(args)
-          break
-        case 'sftp_stat':
-          result = await store.mcpSftpStat(args)
-          break
-        case 'sftp_read_file':
-          result = await store.mcpSftpReadFile(args)
-          break
-
-        // File transfer operations
-        case 'sftp_upload':
-          result = await store.mcpSftpUpload(args)
-          break
-        case 'sftp_download':
-          result = await store.mcpSftpDownload(args)
-          break
-
-        // Transfer list/history operations
-        case 'sftp_transfer_list':
-          result = store.mcpSftpTransferList()
-          break
-        case 'sftp_transfer_history':
-          result = store.mcpSftpTransferHistory()
-          break
-
-        // Zmodem (trzsz/rzsz) operations
-        case 'zmodem_upload':
-          result = store.mcpZmodemUpload(args)
-          break
-        case 'zmodem_download':
-          result = store.mcpZmodemDownload(args)
-          break
-
-        // Settings operations
-        case 'get_settings':
-          result = store.mcpGetSettings()
-          break
-
-        default:
-          throw new Error(`Unknown tool: ${toolName}`)
-      }
-
-      window.api.sendMcpResponse({
-        requestId,
-        result
-      })
-    } catch (error) {
-      window.api.sendMcpResponse({
-        requestId,
-        error: error.message
-      })
-    }
-  }
-
   // ==================== Bookmark APIs ====================
 
   Store.prototype.mcpListBookmarks = function () {
@@ -411,7 +254,7 @@ export default Store => {
 
     return {
       success: true,
-      message: `Reloaded tab "${tab.title}"`
+      message: `已重新加载标签页 "${tab.title}"`
     }
   }
 
@@ -444,7 +287,7 @@ export default Store => {
 
   // ==================== Terminal APIs ====================
 
-  Store.prototype.mcpSendTerminalCommand = function (args) {
+  Store.prototype.mcpSendTerminalCommand = async function (args) {
     const { store } = window
     const tabId = args.tabId || store.activeTabId
     const command = args.command
@@ -457,7 +300,17 @@ export default Store => {
       throw new Error('No command provided')
     }
 
-    store.runQuickCommand(command, args.inputOnly || false)
+    const result = await store.runQuickCommand(command, args.inputOnly || false, [tabId], {
+      source: 'mcp-terminal'
+    })
+
+    if (result?.cancelled) {
+      return {
+        success: false,
+        cancelled: true,
+        message: result.message || 'Command cancelled'
+      }
+    }
 
     return {
       success: true,
@@ -598,19 +451,6 @@ export default Store => {
       output,
       lineCount
     }
-  }
-
-  // ==================== Settings APIs ====================
-
-  Store.prototype.mcpGetSettings = function () {
-    const { store } = window
-    // Return safe settings (no sensitive data)
-    const config = store.config
-    const excludeKeys = ['apiKeyAI', 'syncSetting']
-    const safeConfig = Object.fromEntries(
-      Object.entries(config).filter(([key]) => !excludeKeys.includes(key))
-    )
-    return safeConfig
   }
 
   // ==================== SFTP APIs ====================
@@ -785,7 +625,7 @@ export default Store => {
 
   // ==================== Zmodem (trzsz/rzsz) APIs ====================
 
-  Store.prototype.mcpZmodemUpload = function (args) {
+  Store.prototype.mcpZmodemUpload = async function (args) {
     const { store } = window
     const tabId = args.tabId || store.activeTabId
     if (!tabId) {
@@ -811,7 +651,20 @@ export default Store => {
     if (!term) {
       throw new Error(`Terminal not found for tab: ${tabId}`)
     }
-    term.runQuickCommand(uploadCmd)
+    const result = await store.runQuickCommand(uploadCmd, false, [tabId], {
+      source: 'mcp-zmodem-upload'
+    })
+    if (result?.cancelled) {
+      return {
+        success: false,
+        cancelled: true,
+        protocol,
+        command: uploadCmd,
+        message: result.message || 'Command cancelled',
+        files,
+        tabId
+      }
+    }
 
     return {
       success: true,
@@ -823,7 +676,7 @@ export default Store => {
     }
   }
 
-  Store.prototype.mcpZmodemDownload = function (args) {
+  Store.prototype.mcpZmodemDownload = async function (args) {
     const { store } = window
     const tabId = args.tabId || store.activeTabId
     if (!tabId) {
@@ -855,7 +708,22 @@ export default Store => {
       throw new Error(`Terminal not found for tab: ${tabId}`)
     }
     const quotedFiles = remoteFiles.map(f => `"${f}"`).join(' ')
-    term.runQuickCommand(`${downloadCmd} ${quotedFiles}`)
+    const command = `${downloadCmd} ${quotedFiles}`
+    const result = await store.runQuickCommand(command, false, [tabId], {
+      source: 'mcp-zmodem-download'
+    })
+    if (result?.cancelled) {
+      return {
+        success: false,
+        cancelled: true,
+        protocol,
+        command: downloadCmd,
+        message: result.message || 'Command cancelled',
+        remoteFiles,
+        saveFolder,
+        tabId
+      }
+    }
 
     return {
       success: true,

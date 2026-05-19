@@ -35,7 +35,7 @@ async function load () {
   }
   function loadScript () {
     const rcs = document.createElement('script')
-    const url = !isDev ? `js/electerm-${version}.js` : 'js/electerm.js'
+    const url = !isDev ? `js/opsterm-${version}.js` : 'js/opsterm.js'
     rcs.src = url
     rcs.type = 'module'
     rcs.onload = () => {
@@ -46,8 +46,11 @@ async function load () {
     }
     document.body.appendChild(rcs)
   }
-  window.getLang = (lang = window.store?.config.language || 'en_us') => {
-    return _get(window.langMap, `[${lang}].lang`)
+  window.getLang = (lang = window.store?.config.language || 'zh_cn') => {
+    return _get(window.langMap, `[${lang}].lang`) ||
+      _get(window.langMap, '[zh_cn].lang') ||
+      _get(window.langMap, '[en_us].lang') ||
+      {}
   }
   window.translate = txt => {
     const lang = window.getLang()

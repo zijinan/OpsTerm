@@ -18,6 +18,12 @@ import isColorDark from '../../common/is-color-dark'
 
 const e = window.translate
 
+function getThemeTitle (item) {
+  return item.id === defaultTheme().id
+    ? e(item.id)
+    : item.name
+}
+
 export default function ThemeListItem (props) {
   const {
     item,
@@ -139,9 +145,7 @@ export default function ThemeListItem (props) {
       active: activeItemId === id
     }
   )
-  let title = id === defaultTheme().id
-    ? e(id)
-    : name
+  let title = getThemeTitle(item)
   title = highlight(
     title,
     keyword
@@ -161,7 +165,7 @@ export default function ThemeListItem (props) {
         {renderTag()}{title}
       </div>
       {
-        id === defaultTheme().id || type === 'iterm'
+        item.readonly || id === defaultTheme().id || type === 'iterm'
           ? null
           : props.renderDelBtn(item)
       }

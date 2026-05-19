@@ -125,7 +125,7 @@ export default auto(function CmdHistory (props) {
           size='small'
         />
         <UnorderedListOutlined
-          className='cmd-history-clear-icon pointer clear-ai-icon icon-hover'
+          className='cmd-history-clear-icon pointer clear-action-icon icon-hover'
           title={e('clear')}
           onClick={handleClearAll}
         />

@@ -4,12 +4,11 @@ import {
 } from 'antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import './footer.styl'
-import { statusMap } from '../../common/constants'
+import { sidebarWidth, statusMap } from '../../common/constants'
 import BatchInput from './batch-input'
 import encodes from '../bookmark-form/common/encodes'
 import { refs } from '../common/ref'
 import Qm from '../quick-commands/quick-commands-select'
-import AIIcon from '../icons/ai-icon'
 import CmdHistory from './cmd-history'
 
 const {
@@ -23,11 +22,9 @@ export default auto(function FooterEntry (props) {
     window.store.openInfoPanel()
   }
 
-  function batchInput (cmd, selectedTabIds) {
-    selectedTabIds.map(id => {
-      return refs.get('term-' + id)
-    }).forEach(term => {
-      term?.batchInput(cmd)
+  async function batchInput (cmd, selectedTabIds) {
+    return window.store.runQuickCommand(cmd, false, selectedTabIds, {
+      source: 'batch-input'
     })
   }
 
@@ -71,16 +68,6 @@ export default auto(function FooterEntry (props) {
     return (
       <div className='terminal-footer-unit terminal-footer-qm'>
         <Qm />
-      </div>
-    )
-  }
-
-  function renderAIIcon () {
-    return (
-      <div className='terminal-footer-unit terminal-footer-ai'>
-        <AIIcon
-          onClick={window.store.handleOpenAIPanel}
-        />
       </div>
     )
   }
@@ -145,7 +132,7 @@ export default auto(function FooterEntry (props) {
     openedSideBar,
     inActiveTerminal
   } = props.store
-  const w = 43 + leftSidebarWidth
+  const w = sidebarWidth + leftSidebarWidth
   const sideProps = openedSideBar
     ? {
         className: 'main-footer',
@@ -166,7 +153,6 @@ export default auto(function FooterEntry (props) {
   return (
     <div {...sideProps}>
       <div className='terminal-footer-flex'>
-        {renderAIIcon()}
         {renderCmdHistory()}
         {renderQuickCommands()}
         {renderBatchInputs()}

@@ -118,26 +118,26 @@ export default function renderQm (form) {
     )
   }
   const commonCmds = [
-    { cmd: 'ls', desc: 'List directory contents' },
-    { cmd: 'cd', desc: 'Change the current directory' },
-    { cmd: 'pwd', desc: 'Print the current working directory' },
-    { cmd: 'cp', desc: 'Copy files and directories' },
-    { cmd: 'mv', desc: 'Move/rename files and directories' },
-    { cmd: 'rm', desc: 'Remove files or directories' },
-    { cmd: 'mkdir', desc: 'Create new directories' },
-    { cmd: 'rmdir', desc: 'Remove empty directories' },
-    { cmd: 'touch', desc: 'Create empty files or update file timestamps' },
-    { cmd: 'chmod', desc: 'Change file modes or Access Control Lists' },
-    { cmd: 'chown', desc: 'Change file owner and group' },
-    { cmd: 'cat', desc: 'Concatenate and display file content' },
-    { cmd: 'echo', desc: 'Display message or variable value' },
-    { cmd: 'grep', desc: 'Search text using patterns' },
-    { cmd: 'find', desc: 'Search for files in a directory hierarchy' },
-    { cmd: 'df', desc: 'Report file system disk space usage' },
-    { cmd: 'du', desc: 'Estimate file space usage' },
-    { cmd: 'top', desc: 'Display Linux tasks' },
-    { cmd: 'ps', desc: 'Report a snapshot of current processes' },
-    { cmd: 'kill', desc: 'Send a signal to a process' }
+    { cmd: 'ls', desc: '列出目录内容' },
+    { cmd: 'cd', desc: '切换当前目录' },
+    { cmd: 'pwd', desc: '显示当前工作目录' },
+    { cmd: 'cp', desc: '复制文件和目录' },
+    { cmd: 'mv', desc: '移动或重命名文件和目录' },
+    { cmd: 'rm', desc: '删除文件或目录' },
+    { cmd: 'mkdir', desc: '创建新目录' },
+    { cmd: 'rmdir', desc: '删除空目录' },
+    { cmd: 'touch', desc: '创建空文件或更新时间戳' },
+    { cmd: 'chmod', desc: '修改文件权限' },
+    { cmd: 'chown', desc: '修改文件所有者和所属组' },
+    { cmd: 'cat', desc: '拼接并显示文件内容' },
+    { cmd: 'echo', desc: '显示消息或变量值' },
+    { cmd: 'grep', desc: '按模式搜索文本' },
+    { cmd: 'find', desc: '在目录层级中搜索文件' },
+    { cmd: 'df', desc: '查看文件系统磁盘空间' },
+    { cmd: 'du', desc: '估算文件空间占用' },
+    { cmd: 'top', desc: '显示 Linux 任务' },
+    { cmd: 'ps', desc: '显示当前进程快照' },
+    { cmd: 'kill', desc: '向进程发送信号' }
   ]
 
   const cmds = commonCmds.map(c => {

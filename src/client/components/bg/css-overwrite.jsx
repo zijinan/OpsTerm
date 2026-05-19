@@ -3,7 +3,12 @@
 */
 import { useEffect, useRef } from 'react'
 import fs from '../../common/fs'
-import { noTerminalBgValue, textTerminalBgValue } from '../../common/constants'
+import {
+  darkTechTextureBgValue,
+  logoPath3,
+  noTerminalBgValue,
+  textTerminalBgValue
+} from '../../common/constants'
 import { generateMosaicBackground } from './shapes'
 
 const themeDomId = 'css-overwrite-terminal-backgrounds'
@@ -14,9 +19,11 @@ function createBackgroundStyle (imagePath) {
   }
 
   let st = ''
-  const isWebImg = /^https?:\/\//.test(imagePath)
+  const isWebImg = /^(https?:)?\/\//.test(imagePath)
   if (imagePath === 'randomShape') {
     st = `url(${generateMosaicBackground()})`
+  } else if (imagePath === darkTechTextureBgValue) {
+    st = `url(${logoPath3})`
   } else if (imagePath === 'index') {
     st = 'index'
   } else if (noTerminalBgValue === imagePath) {
@@ -33,7 +40,7 @@ function createBackgroundStyle (imagePath) {
       })
       .catch(() => '')
   } else if (imagePath && isWebImg) {
-    st = `url(${imagePath})`
+    return ''
   }
   return st
 }
@@ -105,9 +112,7 @@ async function createStyleForTab (tab, props) {
 async function createGlobalStyle (props) {
   const st = await createBackgroundStyle(props.terminalBackgroundImagePath)
   if (!st) {
-    return '#container .session-batch-active .xterm-screen::before {' +
-    'background-image: url("./images/electerm-watermark.png");' +
-    '}'
+    return ''
   }
 
   const styles = []

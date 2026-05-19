@@ -46,7 +46,7 @@ export default auto(function HistoryPanel (props) {
     size: 'small'
   }
   const clearIconProps = {
-    className: 'history-clear-icon pointer clear-ai-icon icon-hover',
+    className: 'history-clear-icon pointer clear-action-icon icon-hover',
     title: window.translate('clear'),
     onClick: handleClearHistory
   }

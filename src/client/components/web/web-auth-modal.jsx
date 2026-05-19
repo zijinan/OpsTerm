@@ -21,31 +21,31 @@ export default function WebAuthModal ({ authRequest, onAuthSubmit, onAuthCancel 
   return (
     <Modal
       open={!!authRequest}
-      title='Authentication Required'
+      title='需要身份验证'
       width={400}
       onCancel={handleCancel}
       footer={null}
     >
       <div className='pd1y'>
         <p>
-          <b>{authRequest?.host}</b> requires authentication
+          <b>{authRequest?.host}</b> 需要身份验证
           {authRequest?.realm ? ` (${authRequest.realm})` : ''}
         </p>
         <div className='pd1b'>
-          <div className='pd1b'>Username</div>
+          <div className='pd1b'>用户名</div>
           <Input
             value={username}
             onChange={e => setUsername(e.target.value)}
-            placeholder='Username'
+            placeholder='用户名'
             autoFocus
           />
         </div>
         <div className='pd1b'>
-          <div className='pd1b'>Password</div>
+          <div className='pd1b'>密码</div>
           <Input.Password
             value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder='Password'
+            placeholder='密码'
             onPressEnter={handleSubmit}
           />
         </div>
@@ -54,13 +54,13 @@ export default function WebAuthModal ({ authRequest, onAuthSubmit, onAuthCancel 
             className='mg1r'
             onClick={handleCancel}
           >
-            Cancel
+            取消
           </Button>
           <Button
             type='primary'
             onClick={handleSubmit}
           >
-            Login
+            登录
           </Button>
         </div>
       </div>

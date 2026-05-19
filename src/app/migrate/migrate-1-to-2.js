@@ -5,10 +5,11 @@
 const { resolve } = require('path')
 const { existsSync, renameSync } = require('fs')
 const { appPath, defaultUserName } = require('../common/app-props')
+const { getAppDataPath, getDbFileName } = require('../common/data-path')
 const log = require('../common/log')
 
 const reso = (name) => {
-  return resolve(appPath, 'electerm', 'users', defaultUserName, `electerm.${name}.nedb`)
+  return resolve(getAppDataPath(appPath), 'users', defaultUserName, getDbFileName(name))
 }
 
 const tables = [

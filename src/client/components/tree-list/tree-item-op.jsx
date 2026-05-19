@@ -4,6 +4,7 @@ import {
   EditOutlined,
   FolderAddOutlined,
   FolderOpenOutlined,
+  PlayCircleOutlined,
   RightSquareOutlined
 } from '@ant-design/icons'
 import {
@@ -28,7 +29,8 @@ export default function TreeItemOp (props) {
     openMoveModal,
     editItem,
     addSubCat,
-    duplicateItem
+    duplicateItem,
+    quickOpenItem
   } = props
 
   if (!item) {
@@ -67,6 +69,10 @@ export default function TreeItemOp (props) {
     openAll(item)
   }
 
+  const handleQuickOpen = (event) => {
+    quickOpenItem(event, item)
+  }
+
   const buttons = []
 
   if (isGroup && !staticList) {
@@ -100,6 +106,18 @@ export default function TreeItemOp (props) {
         className='pointer tree-control-btn'
         onClick={handleDuplicateItem}
       />
+    )
+  }
+
+  if (!isGroup && staticList && item.id && quickOpenItem) {
+    buttons.push(
+      <Tooltip title={e('connect')} key='quick-open-tooltip'>
+        <PlayCircleOutlined
+          key='quick-open-tree'
+          onClick={handleQuickOpen}
+          className='pointer tree-control-btn'
+        />
+      </Tooltip>
     )
   }
 

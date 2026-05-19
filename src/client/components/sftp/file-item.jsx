@@ -956,7 +956,7 @@ export default class FileSection extends React.Component {
         // Create "More..." submenu with second half of items
         const moreSubmenu = {
           key: 'more-submenu',
-          label: '…',
+          label: '更多',
           icon: <ArrowRightOutlined />,
           children: secondHalf.map(this.itemToMenuFormat)
         }

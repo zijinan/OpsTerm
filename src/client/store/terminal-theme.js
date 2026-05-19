@@ -7,19 +7,17 @@ import {
 } from '../common/constants'
 import { convertTheme } from '../common/terminal-theme'
 import {
-  defaultTheme,
-  defaultThemeLight
+  defaultThemes
 } from '../common/theme-defaults'
 
 export default Store => {
   Store.prototype.getTerminalThemes = function () {
-    const t1 = defaultTheme()
-    const t2 = defaultThemeLight()
+    const themes = defaultThemes()
+    const themeIds = themes.map(t => t.id)
     return [
-      t1,
-      t2,
+      ...themes,
       ...window.store.getItems(settingMap.terminalThemes).filter(d => {
-        return d && d.id !== t1.id && d.id !== t2.id
+        return d && !themeIds.includes(d.id)
       })
     ]
   }
@@ -52,16 +50,11 @@ export default Store => {
 
   Store.prototype.fixThemes = function (themes) {
     return themes.map(t => {
-      const d1 = defaultTheme()
-      const d2 = defaultThemeLight()
-      const isDefaultTheme = t.id === d1.id
-      const isDefaultThemeLight = t.id === d2.id
-      if (isDefaultTheme) {
-        Object.assign(t, d1)
-      } else if (isDefaultThemeLight) {
-        Object.assign(t, d2)
+      const builtin = defaultThemes().find(d => d.id === t.id)
+      if (builtin) {
+        Object.assign(t, builtin)
       } else if (!t.uiThemeConfig) {
-        t.uiThemeConfig = d1.uiThemeConfig
+        t.uiThemeConfig = defaultThemes()[0].uiThemeConfig
       }
       return t
     })

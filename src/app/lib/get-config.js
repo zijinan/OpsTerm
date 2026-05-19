@@ -4,11 +4,33 @@ const getPort = require('./get-port')
 const { userConfigId, userNoEncryptConfigId } = require('../common/constants')
 const generate = require('../common/uid')
 const globalState = require('./glob-state')
+const {
+  needsRiskyFeatureConfigCleanup,
+  sanitizePersistedRiskyFeatureConfig,
+  sanitizeRiskyFeatureConfig
+} = require('../common/risk-feature-policy')
+
+async function cleanupPersistedRiskyFeatureConfig (userConfig) {
+  if (!needsRiskyFeatureConfigCleanup(userConfig)) {
+    return userConfig
+  }
+  const cleaned = sanitizePersistedRiskyFeatureConfig({}, userConfig)
+  await dbAction('data', 'update', {
+    _id: userConfigId
+  }, {
+    ...cleaned,
+    _id: userConfigId
+  }, {
+    upsert: true
+  })
+  return cleaned
+}
 
 exports.getConfig = async (inited) => {
-  const userConfig = await dbAction('data', 'findOne', {
+  const persistedUserConfig = await dbAction('data', 'findOne', {
     _id: userConfigId
   }) || {}
+  const userConfig = await cleanupPersistedRiskyFeatureConfig(persistedUserConfig)
   const requireAuth = userConfig.hashedPassword
   delete userConfig._id
   delete userConfig.host
@@ -19,15 +41,16 @@ exports.getConfig = async (inited) => {
   const port = inited
     ? globalState.get('config').port
     : await getPort()
-  const config = {
+  const safeUserConfig = sanitizeRiskyFeatureConfig(userConfig)
+  const config = sanitizeRiskyFeatureConfig({
     ...defaultSetting,
-    ...userConfig,
+    ...safeUserConfig,
     requireAuth,
     port,
     tokenElecterm: inited ? globalState.get('config').tokenElecterm : generate()
-  }
+  })
   return {
-    userConfig,
+    userConfig: safeUserConfig,
     config
   }
 }

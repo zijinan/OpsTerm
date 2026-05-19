@@ -11,7 +11,8 @@ import CmdItem from './quick-command-item'
 import {
   EditOutlined,
   CloseCircleOutlined,
-  PushpinOutlined
+  PushpinOutlined,
+  ApartmentOutlined
 } from '@ant-design/icons'
 import classNames from 'classnames'
 import onDropFunc from './on-drop'
@@ -24,6 +25,7 @@ const { Option } = Select
 export default function QuickCommandsFooterBox (props) {
   const [keyword, setKeyword] = useState('')
   const [label, setLabel] = useState(ls.getItem(quickCommandLabelsLsKey, ''))
+  const [runInSelectedTabs, setRunInSelectedTabs] = useState(false)
   const timer = useRef(null)
 
   function handleMouseLeave () {
@@ -53,7 +55,11 @@ export default function QuickCommandsFooterBox (props) {
     if (id === addQuickCommands) {
       store.handleOpenQuickCommandsSetting()
     } else {
-      store.runQuickCommandItem(id)
+      store.runQuickCommandItem(id, {
+        selectedTabIds: runInSelectedTabs
+          ? Array.from(store.batchInputSelectedTabIds || [])
+          : undefined
+      })
     }
   }
 
@@ -70,6 +76,11 @@ export default function QuickCommandsFooterBox (props) {
   function handleChangeLabels (v) {
     ls.setItem(quickCommandLabelsLsKey, v || '')
     setLabel(v)
+  }
+
+  function handleToggleSelectedTargets () {
+    setRunInSelectedTabs(!runInSelectedTabs)
+    window.store.filterBatchInputSelectedTabIds()
   }
 
   // function filterFunc (v, opt) {
@@ -180,6 +191,9 @@ export default function QuickCommandsFooterBox (props) {
   const tp = pinnedQuickCommandBar
     ? 'primary'
     : 'text'
+  const selectedTargetCount = window.store.batchInputSelectedTabIds?.size ||
+    window.store.batchInputSelectedTabIds?.length ||
+    0
   const cls = classNames('qm-list-wrap')
   const type = qmSortByFrequency ? 'primary' : 'default'
   const w = openedSideBar ? 43 + leftSidebarWidth : 43
@@ -211,6 +225,12 @@ export default function QuickCommandsFooterBox (props) {
                 renderTag
               )}
             </Select>
+            <Button
+              type={runInSelectedTabs ? 'primary' : 'default'}
+              onClick={handleToggleSelectedTargets}
+              icon={<ApartmentOutlined />}
+              title={`在已选会话执行（${selectedTargetCount}）`}
+            />
             <Button
               type={type}
               onClick={window.store.handleSortByFrequency}

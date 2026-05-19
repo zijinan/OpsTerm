@@ -5,6 +5,7 @@
 import { settingMap } from '../common/constants'
 import download from '../common/download'
 import {
+  designTokenKeys,
   defaultTheme
 } from './theme-defaults'
 
@@ -47,6 +48,7 @@ export const requiredThemeProps = [
 ]
 export const validThemeProps = [
   ...requiredThemeProps,
+  ...designTokenKeys,
   'name'
 ]
 

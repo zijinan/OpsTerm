@@ -8,9 +8,18 @@ const { resolve } = require('path')
 const fs = require('fs')
 const uid = require('../common/uid')
 const { DatabaseSync } = require('node:sqlite')
+const { getAppDataPath } = require('../common/data-path')
+const { productIdentity } = require('../common/product-identity')
+const {
+  hasPlainCredentialFields,
+  prepareCredentialRecordForStorage,
+  removeCredentialRecord,
+  resolveCredentialRecordForRuntime,
+  shouldProtectCredentials
+} = require('../common/credential-ref')
 
 // Tables whose stored data values should be encrypted at rest
-const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory', 'aiChatHistory'])
+const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory'])
 
 // Within the 'data' table, only this specific record is encrypted
 const DATA_ENC_ID = 'userConfig'
@@ -18,8 +27,8 @@ const DATA_ENC_ID = 'userConfig'
 // Prefix added to stored strings to mark them as encrypted
 const ENC_PREFIX = 'enc:'
 
-function createDb (appPath, defaultUserName, { enc, dec } = {}) {
-  const appDataPath = process.env.DATA_PATH || resolve(appPath, 'electerm')
+function createDb (appPath, defaultUserName, { enc, dec, credentialStore } = {}) {
+  const appDataPath = getAppDataPath(appPath)
 
   if (!fs.existsSync(appDataPath)) {
     fs.mkdirSync(appDataPath, { recursive: true })
@@ -27,8 +36,8 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
 
   // Define database folder and paths for two database files
   const dbFolder = resolve(appDataPath, 'users', defaultUserName)
-  const mainDbPath = resolve(dbFolder, 'electerm.db')
-  const dataDbPath = resolve(dbFolder, 'electerm_data.db')
+  const mainDbPath = resolve(dbFolder, `${productIdentity.dbFileBaseName}.db`)
+  const dataDbPath = resolve(dbFolder, `${productIdentity.dbFileBaseName}_data.db`)
 
   // Ensure parent directory exists
   if (!fs.existsSync(dbFolder)) {
@@ -51,9 +60,7 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     'profiles',
     'workspaces',
     'history',
-    'terminalCommandHistory',
-    'aiChatHistory',
-    'autoRunWidgets'
+    'terminalCommandHistory'
   ]
 
   // Create tables in appropriate databases
@@ -95,7 +102,11 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     return ENC_TABLES.has(dbName)
   }
 
-  function toDoc (row, dbName) {
+  function shouldUseCredentialStore (dbName) {
+    return credentialStore && shouldProtectCredentials(dbName)
+  }
+
+  function parseStoredDoc (row, dbName) {
     if (!row) return null
     const shouldDec = dec && shouldEncForRow(dbName, row._id)
     const raw = shouldDec ? decryptData(row.data) : row.data
@@ -111,9 +122,26 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     }
   }
 
+  function toDoc (row, dbName) {
+    const storedDoc = parseStoredDoc(row, dbName)
+    if (!storedDoc) return null
+    return shouldUseCredentialStore(dbName)
+      ? resolveCredentialRecordForRuntime(storedDoc, {
+        dbName,
+        credentialStore
+      })
+      : storedDoc
+  }
+
   function toRow (doc, dbName) {
     const _id = doc._id || doc.id || uid()
-    const copy = { ...doc }
+    let copy = { ...doc, _id }
+    if (shouldUseCredentialStore(dbName)) {
+      copy = prepareCredentialRecordForStorage(copy, {
+        dbName,
+        credentialStore
+      })
+    }
     delete copy._id
     delete copy.id
     const jsonStr = JSON.stringify(copy)
@@ -121,6 +149,34 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
       _id,
       data: enc && shouldEncForRow(dbName, _id) ? encryptData(jsonStr) : jsonStr
     }
+  }
+
+  function migrateCredentialRowIfNeeded (db, row, dbName) {
+    if (!shouldUseCredentialStore(dbName)) {
+      return row
+    }
+    const storedDoc = parseStoredDoc(row, dbName)
+    if (!storedDoc || !hasPlainCredentialFields(storedDoc)) {
+      return row
+    }
+    const { data } = toRow(storedDoc, dbName)
+    const stmt = db.prepare(`UPDATE \`${dbName}\` SET data = ? WHERE _id = ?`)
+    stmt.run(data, row._id)
+    return {
+      _id: row._id,
+      data
+    }
+  }
+
+  function removeStoredCredentialRefs (row, dbName) {
+    if (!shouldUseCredentialStore(dbName) || !row) {
+      return
+    }
+    const storedDoc = parseStoredDoc(row, dbName)
+    removeCredentialRecord(storedDoc, {
+      dbName,
+      credentialStore
+    })
   }
 
   async function dbAction (dbName, op, ...args) {
@@ -138,13 +194,17 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
       const sql = `SELECT * FROM \`${dbName}\``
       const stmt = db.prepare(sql)
       const rows = stmt.all()
-      return (rows || []).map(row => toDoc(row, dbName)).filter(Boolean)
+      return (rows || [])
+        .map(row => migrateCredentialRowIfNeeded(db, row, dbName))
+        .map(row => toDoc(row, dbName))
+        .filter(Boolean)
     } else if (op === 'findOne') {
       const query = args[0] || {}
       const sql = `SELECT * FROM \`${dbName}\` WHERE _id = ? LIMIT 1`
       const params = [query._id]
       const stmt = db.prepare(sql)
-      const row = stmt.get(...params)
+      let row = stmt.get(...params)
+      row = migrateCredentialRowIfNeeded(db, row, dbName)
       return toDoc(row, dbName)
     } else if (op === 'insert') {
       const inserts = Array.isArray(args[0]) ? args[0] : [args[0]]
@@ -158,6 +218,8 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
       return Array.isArray(args[0]) ? inserted : inserted[0]
     } else if (op === 'remove') {
       const query = args[0] || {}
+      const selectStmt = db.prepare(`SELECT * FROM \`${dbName}\` WHERE _id = ? LIMIT 1`)
+      removeStoredCredentialRefs(selectStmt.get(query._id), dbName)
       const sql = `DELETE FROM \`${dbName}\` WHERE _id = ?`
       const params = [query._id]
       const stmt = db.prepare(sql)
@@ -189,7 +251,11 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
 
   return {
     dbAction,
-    tables
+    tables,
+    close: () => {
+      mainDb.close()
+      dataDb.close()
+    }
   }
 }
 

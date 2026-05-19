@@ -8,7 +8,7 @@ import message from '../common/message'
 import { PlusOutlined } from '@ant-design/icons'
 import Modal from '../common/modal'
 import { refsStatic } from '../common/ref'
-import AICategorySelect from './common/ai-category-select.jsx'
+import CategorySelect from './common/category-select.jsx'
 import generate from '../../common/uid'
 import copy from 'json-deep-copy'
 
@@ -83,7 +83,7 @@ export default class BookmarkFromHistoryModal extends React.PureComponent {
       console.error('Failed to update bookmark group:', err)
     }
 
-    message.success(e('Done'))
+    message.success('完成')
     this.handleClose()
   }
 
@@ -123,7 +123,7 @@ export default class BookmarkFromHistoryModal extends React.PureComponent {
       <Modal {...modalProps}>
         <div className='bookmark-from-history-modal pd2'>
           <div className='pd1b'>
-            <AICategorySelect
+            <CategorySelect
               bookmarkGroups={window.store.bookmarkGroups}
               value={selectedCategory}
               onChange={(val) => this.setState({ selectedCategory: val })}

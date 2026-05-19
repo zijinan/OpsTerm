@@ -37,9 +37,6 @@ contextBridge.exposeInMainWorld(
         args
       })
     },
-    sendMcpResponse: (response) => {
-      ipcRenderer.send('mcp-response', response)
-    },
     onWebviewAuthRequest: (cb) => {
       const handler = (event, data) => cb(data)
       ipcRenderer.on('webview-auth-request', handler)

@@ -5,7 +5,9 @@ import { Component } from 'react'
 import {
   Switch,
   Space,
-  Button
+  Button,
+  Alert,
+  Tag
 } from 'antd'
 import defaults from '../../common/default-setting'
 import { toggleTerminalLog, toggleTerminalLogTimestamp, setTerminalLogPath } from '../terminal/terminal-apis'
@@ -15,7 +17,8 @@ import {
   DatabaseOutlined,
   BarsOutlined,
   ApiOutlined,
-  PartitionOutlined
+  PartitionOutlined,
+  ReloadOutlined
 } from '@ant-design/icons'
 import { refs } from '../common/ref'
 import LogPathEdit from './log-path-edit'
@@ -163,6 +166,84 @@ export default class TerminalInfoBase extends Component {
     )
   }
 
+  renderMonitorStatus () {
+    const {
+      isRemote,
+      terminalInfos,
+      monitorStatus = {}
+    } = this.props
+    if (!isRemote) {
+      return null
+    }
+    const names = (terminalInfos || []).filter(name => defaults.terminalInfos.includes(name))
+    const statuses = names
+      .map(name => monitorStatus[name])
+      .filter(Boolean)
+    const errors = statuses.filter(status => status.state === 'error')
+    const okCount = statuses.filter(status => status.state === 'ok').length
+    const loadingCount = names.length - statuses.length +
+      statuses.filter(status => status.state === 'loading').length
+
+    return (
+      <div className='terminal-info-monitor-status'>
+        <div className='terminal-info-monitor-tags'>
+          <Tag color={errors.length ? 'warning' : 'green'}>
+            监控 {okCount}/{names.length}
+          </Tag>
+          {
+            loadingCount > 0
+              ? <Tag>加载中 {loadingCount}</Tag>
+              : null
+          }
+        </div>
+        {
+          errors.length
+            ? (
+              <Alert
+                showIcon
+                type='warning'
+                message='监控已降级'
+                description={
+                  <ul className='terminal-info-monitor-errors'>
+                    {
+                      errors.map(status => (
+                        <li key={status.name}>
+                          <b>{status.name}</b>: {status.message}
+                        </li>
+                      ))
+                    }
+                  </ul>
+                }
+              />
+              )
+            : null
+        }
+      </div>
+    )
+  }
+
+  renderMonitorToolbar () {
+    const {
+      isRemote,
+      refreshMonitor
+    } = this.props
+    if (!isRemote) {
+      return null
+    }
+    return (
+      <div className='terminal-info-monitor-toolbar'>
+        <Button
+          size='small'
+          icon={<ReloadOutlined />}
+          onClick={refreshMonitor}
+        >
+          {e('reload')}
+        </Button>
+        {this.renderMonitorStatus()}
+      </div>
+    )
+  }
+
   render () {
     const {
       id,
@@ -193,6 +274,7 @@ export default class TerminalInfoBase extends Component {
             this.renderInfoSelection()
           }
         </div>
+        {this.renderMonitorToolbar()}
         <LogPathEdit
           pid={pid}
           logPath={logPath}

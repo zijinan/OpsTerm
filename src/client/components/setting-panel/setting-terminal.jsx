@@ -15,6 +15,7 @@ import {
 } from 'antd'
 import deepCopy from 'json-deep-copy'
 import {
+  darkTechTextureBgValue,
   noTerminalBgValue,
   rendererTypes,
   regexHelpLink,
@@ -36,10 +37,18 @@ import createDefaultSessionLogPath from '../../common/default-log-path'
 import TerminalBackgroundConfig from './terminal-bg-config'
 import NumberConfig from './number-config'
 import Upload from '../common/upload'
+import {
+  getLayoutPreset,
+  layoutPresets
+} from '../../common/layout-presets'
 import './setting.styl'
 
 const { Option } = Select
 const e = window.translate
+
+function isRemoteBackgroundPath (value = '') {
+  return /^(https?:)?\/\//i.test((value || '').trim())
+}
 
 export default class SettingTerminal extends Component {
   state = {
@@ -84,6 +93,14 @@ export default class SettingTerminal extends Component {
 
   handleChangeDelMode = v => this.onChangeValue(v, 'backspaceMode')
   handleChangeRenderType = v => this.onChangeValue(v, 'rendererType')
+
+  handleChangeLayoutPreset = id => {
+    const preset = getLayoutPreset(id)
+    this.saveConfig({
+      layoutPreset: id,
+      ...deepCopy(preset.config)
+    })
+  }
 
   handleChangeFont = (values) => {
     this.onChangeValue(
@@ -259,7 +276,13 @@ export default class SettingTerminal extends Component {
   renderTerminalBgSelect = (name) => {
     const value = this.props.config[name]
     const defaultValue = defaultSettings[name]
-    const onChange = (v) => this.onChangeValue(v, name)
+    const onChange = (v) => {
+      if (isRemoteBackgroundPath(v)) {
+        message.warning('终端背景仅支持本地图片或内置低干扰背景，不加载远程 URL。', 6)
+        return
+      }
+      this.onChangeValue(v, name)
+    }
     const after = (
       <Upload
         beforeUpload={(file) => {
@@ -274,6 +297,10 @@ export default class SettingTerminal extends Component {
       {
         value: '',
         desc: e('default')
+      },
+      {
+        value: darkTechTextureBgValue,
+        desc: '低干扰暗色科技纹理'
       },
       {
         value: noTerminalBgValue,
@@ -291,35 +318,35 @@ export default class SettingTerminal extends Component {
             this.renderNumber(
               'terminalBackgroundFilterOpacity',
               numberOpts,
-              e('Opacity')
+              '透明度'
             )
           }
           {
             this.renderNumber(
               'terminalBackgroundFilterBlur',
               { ...numberOpts, min: 0, max: 50, step: 0.5 },
-              e('Blur')
+              '模糊'
             )
           }
           {
             this.renderNumber(
               'terminalBackgroundFilterBrightness',
               { ...numberOpts, min: 0, max: 10, step: 0.1 },
-              e('Brightness')
+              '亮度'
             )
           }
           {
             this.renderNumber(
               'terminalBackgroundFilterGrayscale',
               numberOpts,
-              e('Grayscale')
+              '灰度'
             )
           }
           {
             this.renderNumber(
               'terminalBackgroundFilterContrast',
               { ...numberOpts, min: 0, max: 10, step: 0.1 },
-              e('Contrast')
+              '对比度'
             )
           }
         </div>
@@ -330,7 +357,7 @@ export default class SettingTerminal extends Component {
       <div className='pd2b'>
         <div className='pd1b'>
           <Tooltip
-            title='eg: https://xx.com/xx.png or /path/to/xx.png'
+            title='仅支持本地图片路径或内置低干扰背景，不加载远程 URL'
           >
             <AutoComplete
               value={value}
@@ -471,6 +498,7 @@ export default class SettingTerminal extends Component {
     const {
       rendererType,
       backspaceMode = '^?',
+      layoutPreset = 'opsWorkbench',
       keywords = [{ color: 'red' }]
     } = this.props.config
     const {
@@ -559,6 +587,26 @@ export default class SettingTerminal extends Component {
           {
             this.renderDefaultTerminalType()
           }
+        </div>
+        <div className='pd2b'>
+          <span className='inline-title mg1r'>布局预设</span>
+          <Select
+            onChange={this.handleChangeLayoutPreset}
+            value={layoutPreset}
+            optionLabelProp='label'
+            popupMatchSelectWidth={false}
+          >
+            {
+              layoutPresets.map(item => {
+                return (
+                  <Option key={item.id} value={item.id} label={item.name}>
+                    <div className='setting-select-option-title'>{item.name}</div>
+                    <div className='setting-select-option-desc'>{item.desc}</div>
+                  </Option>
+                )
+              })
+            }
+          </Select>
         </div>
         <div className='pd1b'>{e('terminalBackgroundImage')}</div>
         <TerminalBackgroundConfig {...bgProps} />

@@ -1,210 +1,84 @@
-<h1 align="center" style="padding-top: 60px;padding-bottom: 40px;">
-    <a href="https://electerm.html5beta.com">
-        <img src="https://github.com/electerm/electerm-resource/raw/master/static/images/electerm.png", alt="" />
-    </a>
-</h1>
+# OpsTerm
 
-# electerm [![Tweet](https://badgers.space/badge/Tweet/Tweet/social)](https://twitter.com/intent/tweet?text=Open%20sourced%20terminal%2Fssh%2Fsftp%20client(linux%2C%20mac%2C%20win)&url=https%3A%2F%2Fgithub.com%2Felecterm%2Felecterm&hashtags=electerm,ssh,terminal,sftp)
+OpsTerm 是一个面向生产环境的 SSH / SFTP 运维工作台，基于 Electerm 的 MIT 开源代码二次开发。项目目标不是简单换皮，而是把日常服务器连接、文件传输、快捷命令、批量操作、监控信息和安全防护收敛到一个更专业、更克制、更安全的桌面客户端中。
 
-[![GitHub version](https://badgers.space/github/release/electerm/electerm?corner_radius=m)](https://github.com/electerm/electerm/releases)
-[![Build Status](https://github.com/electerm/electerm/actions/workflows/mac-test-1.yml/badge.svg)](https://github.com/electerm/electerm/actions)
-[![license](https://img.shields.io/github/license/electerm/electerm)](https://github.com/electerm/electerm/blob/master/LICENSE)
-[![JavaScript Style Guide](https://img.shields.io/badge/code_style-standard-brightgreen.svg)](https://standardjs.com)
-[![Get it from the Snap Store](https://img.shields.io/badge/Snap-Store-green)](https://snapcraft.io/electerm)
-[![Get it from the Microsoft Store](https://img.shields.io/badge/Microsoft-Store-blue)](https://www.microsoft.com/store/apps/9NCN7272GTFF)
-[![Debian Repository](https://img.shields.io/badge/Debian-Repository-red)](https://electerm-repos.html5beta.com/deb)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/electerm?label=Sponsors)](https://github.com/sponsors/electerm)
-[![Powered by manate](https://img.shields.io/badge/Powered%20by-manate-blue)](https://github.com/tylerlong/manate)
-[![Discord](https://img.shields.io/badge/Discord-Join-blue?logo=discord)](https://discord.gg/855W7g8EVd)
-[![star](https://atomgit.com/electerm/electerm/star/badge.svg)](https://atomgit.com/electerm/electerm)
+![OpsTerm Logo](src/client/assets/brand/app-logo-shell-v2.png)
 
-[![English](https://img.shields.io/badge/English-EN-blue)](README.md) [![中文](https://img.shields.io/badge/中文-Chinese-blue)](README_cn.md)
+## 核心定位
 
-[![DigitalOcean Referral Badge](https://web-platforms.sfo2.cdn.digitaloceanspaces.com/WWW/Badge%202.svg)](https://www.digitalocean.com/?refcode=c10bcb28b846&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge)
+- 生产级 SSH / SFTP / FTP / Telnet / RDP / VNC / Serial 运维客户端。
+- 暗色优先、低干扰、高可读的终端体验。
+- 首页 Dashboard 展示最近连接、收藏主机、传输队列、安全提醒和服务器健康概览。
+- 左侧主机树、中间终端 / SFTP 工作区、右侧服务器信息面板。
+- 默认中文界面，面向本地化运维场景。
+- 默认关闭云同步，不内置 AI 助手，不上传主机配置或凭据。
 
-[![Vercel OSS Program](https://vercel.com/oss/program-badge.svg)](https://vercel.com/oss)
+## 安全设计
 
-Open-sourced terminal/ssh/sftp/telnet/serialport/RDP/VNC/Spice/ftp client(linux, mac, win).
+OpsTerm 把凭据安全作为核心边界处理：
 
-For experienced developers, you may try the web app version running in browser(including mobile device): [electerm-web](https://github.com/electerm/electerm-web) or [docker image for electerm-web](https://github.com/electerm/electerm-web-docker)
+- 禁止明文保存密码、私钥、passphrase、token。
+- bookmark / profile 数据库记录只保存 `credentialRef`。
+- 凭据值写入独立本机凭据仓库，并通过 Electron `safeStorage` 加密。
+- Windows 使用 DPAPI，macOS 使用 Keychain，Linux 依赖 libsecret / Secret Service。
+- 当系统安全存储不可用或后端不安全时失败关闭，不静默降级为明文保存。
+- SSH 主机指纹校验默认启用，未知或变更指纹需要用户确认。
+- 快捷命令、批量命令、MCP / 内部自动化命令统一走危险命令检测与确认。
+- SFTP 删除、覆盖、递归删除等危险操作有独立确认。
+- 导入导出配置默认脱敏，不导出真实密码、私钥或 token。
+- 自动更新默认关闭；更新源必须满足 HTTPS、校验和签名等安全要求。
 
-Online demo: [https://electerm-demo.html5beta.com](https://electerm-demo.html5beta.com)
+## 已移除的高风险能力
 
-<div align="center">
-  <img src="https://github.com/electerm/electerm-resource/raw/master/static/images/electerm.gif", alt="" />
-</div>
+为了避免 VPS 凭据泄露，OpsTerm 已移除或禁用以下能力：
 
-## Features
+- AI 助手与外部模型命令生成入口。
+- 设置同步、云同步、WebDAV 同步、Electerm Cloud 同步。
+- 全局密码枚举、复制、批量修改和终端自动发送密码。
+- MCP 服务端和 widget 扩展入口。
+- 指向上游 Electerm 官方帮助、issues、wiki、更新源的产品内链接。
 
-- Works as a terminal/file manager or ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice client
-- Support Window 7+(X64/ARM64), Mac OS 10.15+(x64/arm64), Linux(x64/arm64), even old Linux with glibc 2.17+ like UOS/Kylin/Ubuntu 18.04 etc
-- Global hotkey to toggle window visibility (similar to guake, default is `ctrl + 2`)
-- Multi platform(linux, mac, win)
-- 🇺🇸 🇨🇳 🇧🇷 🇷🇺 🇪🇸 🇫🇷 🇹🇷 🇭🇰 🇯🇵 🇸🇦 🇩🇪 🇰🇷 🇮🇩 🇵🇱 Multi-language support([electerm-locales](https://github.com/electerm/electerm-locales), contributions/fixes welcome)
-- Double click to directly edit (small) remote files.
-- Auth with publicKey + password.
-- Support Zmodem(rz, sz).
-- Support ssh tunnel.
-- Support [Trzsz](https://github.com/trzsz/trzsz)(trz/tsz), similar to rz/sz, and compatible with tmux.
-- Transparent window(Mac, win).
-- Terminal background image.
-- Global/session proxy.
-- Quick commands
-- UI/terminal theme
-- Sync bookmarks/themes/quick commands to github/gitee secret gist/webdav/custom server/electerm cloud
-- Quick input to one or all terminals.
-- AI assistant integration (supporting [DeepSeek](https://www.deepseek.com), OpenAI, and other AI APIs) to help with command suggestions, script writing, and explaining selected terminal content
-- MCP (Model Context Protocol) widget for AI assistants and external tools integration - see [MCP Widget Usage Guide](https://github.com/electerm/electerm/wiki/MCP-Widget-Usage-Guide)
-- Deep link support: Open connections with URLs like `telnet://192.168.2.31:34554` or `ssh://user@host:22` - see [Deep link support wiki](https://github.com/electerm/electerm/wiki/Deep-link-support)
-- Command line usage: check [wiki](https://github.com/electerm/electerm/wiki/Command-line-usage)
+## 界面方向
 
-## Download
+OpsTerm 的 UI 目标是现代、清晰、长期可用：
 
-- [Homepage](https://electerm.html5beta.com)
-- [sourceforge](https://sourceforge.net/projects/electerm.mirror/files/)
-- [github releases](https://github.com/electerm/electerm/releases)
+- 现代窄侧边栏和自有 Logo。
+- 顶部全局搜索、快速连接、命令入口和状态信息。
+- Dashboard 卡片化展示日常运维入口。
+- 现代化菜单、pill tab、暗色分层和低噪声状态栏。
+- 终端区域保持高对比，不使用干扰阅读的复杂背景。
 
-## Install
+![Dashboard Illustration](src/client/assets/brand/dashboard-server-nodes-v2.png)
 
-- For Mac user: `brew install --cask electerm`
-- With snap: `sudo snap install electerm --classic`
-- For some Linux distribution, you can find it from OS default App store(Ubuntu, Deepin, Mint...).
-- For some linux OS, the `rpm`, `deb`, or `snap` release may not work, you can try the `tar.gz` or `.appImage` release.
-- For Windows users, you can install it from [windows store](https://www.microsoft.com/store/apps/9NCN7272GTFF), command-line installer [winget](https://github.com/microsoft/winget-cli) and [scoop](https://github.com/lukesampson/scoop) is also recommended:
-
-```powershell
-# winget https://github.com/microsoft/winget-cli
-winget install electerm.electerm
-
-# scoop https://github.com/lukesampson/scoop
-scoop bucket add dorado https://github.com/chawyehsu/dorado
-scoop install dorado/electerm
-```
-
-- Install from Debian repository (for Debian/Ubuntu-based systems) with `apt` command
-
-Check [https://electerm-repos.html5beta.com/deb](https://electerm-repos.html5beta.com/deb)
-
-- Install from npm
+## 本地开发
 
 ```bash
-npm i -g electerm
-
-```
-
-## Upgrade
-
-- Auto upgrade: When a new version is released, you will get an upgrade notification after you start electerm again. You can then click the upgrade button to upgrade.
-- Download: Just download the latest edition, reinstall.
-- Npm: If you install from npm, just run `npm i -g electerm` again.
-- If use Snap or some other distribution system, these systems may provide upgrades.
-
-## Known issues
-
-[https://github.com/electerm/electerm/wiki/Know-issues](https://github.com/electerm/electerm/wiki/Know-issues)
-
-## Troubleshoot
-
-[https://github.com/electerm/electerm/wiki/Troubleshoot](https://github.com/electerm/electerm/wiki/Troubleshoot)
-
-## Discussion
-
-[![Discord](https://img.shields.io/badge/Discord-Join-blue?logo=discord)](https://discord.gg/855W7g8EVd)
-
-[Discussion board](https://github.com/electerm/electerm/discussions)
-
-![electerm-wechat-group-qr.jpg](https://electerm.html5beta.com/electerm-wechat-group-qr.jpg)
-
-## Support
-
-Would love to hear from you, please tell me what you think, [submit an issue](https://github.com/electerm/electerm/issues), [Start a new discussion](https://github.com/electerm/electerm/discussions/new), [create/fix language files](https://github.com/electerm/electerm-locales) or create pull requests, all welcome.
-
-## Sponsor this project
-
-github sponsor
-
-[https://github.com/sponsors/electerm](https://github.com/sponsors/electerm)
-
-kofi
-
-[https://ko-fi.com/zhaoxudong](https://ko-fi.com/zhaoxudong)
-
-wechat donate
-
-[![wechat donate](https://electerm.html5beta.com/electerm-wechat-donate.png)](https://github.com/electerm)
-
-## Dev
-
-```bash
-# May only works in Linux
-# needs nodejs/npm, suggest using nvm to install nodejs/npm
-# with nodejs 24.x
-
-git clone git@github.com:electerm/electerm.git
-cd electerm
-npm config set legacy-peer-deps true
 npm i
-
-# start vite dev server, requires port 5570
-npm start
-
-# in a separate terminal session run app
-npm run app
-
-# code format check
+npm run test-unit-ci
 npm run lint
-
-# code format fix
-npm run fix
+npm run build
 ```
 
-## Test
+Windows 打包：
 
 ```bash
-npm run b
-npm run prepare-test
-cp .sample.env .env
-
-# edit .env, fill your test host/username/password, may only works in mac OS
-npm run test
-```
-
-## Test build
-
-```bash
-# May only works in Linux
-# Install yarn first(to do yarn autoclean)
-# See https://yarnpkg.com/en/docs/install
-
-# Build linux only with -l
-npm i
 npm run b
 npm run pb
-./node_modules/.bin/electron-builder --linux tar.gz
-# or replace tar.gz to rpm/deb/AppImage
-# check dist/ folder
-
-# build for linux arm/
-./node_modules/.bin/electron-builder --linux --arm64
+node build/bin/build-win-nsis.js
 ```
 
-## Video guide
+打包产物默认输出到 `dist/`。
 
-- [https://electerm.html5beta.com/videos](https://electerm.html5beta.com/videos)
+## 发布说明
 
-## Change log
+当前 Windows 安装包适合内部测试和自用发布。如果没有配置代码签名证书，安装包会显示为未签名，这是预期行为。正式对外发布前建议补齐：
 
-Visit [Releases](https://github.com/electerm/electerm/releases).
+- Windows Authenticode 代码签名证书。
+- 发布产物 SHA256 校验和。
+- Release 说明中的安全变更和升级风险提示。
 
-## Contact author
+## 许可证与上游声明
 
-[zxdong@gmail.com](mailto:zxdong@gmail.com)
+OpsTerm 基于 Electerm 的 MIT 开源代码二次开发，保留上游 MIT License 和版权声明。OpsTerm 的产品名、图标、启动页、Dashboard 插画和暗色科技纹理为本项目原创资产，不复制 FinalShell、Electerm、Tabby、Termius 或 Warp 的 Logo、UI 和品牌视觉。
 
-
-## License
-
-MIT
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=electerm/electerm&type=Date)](https://www.star-history.com/#electerm/electerm&Date)
+详见 [LICENSE](LICENSE)。

@@ -26,28 +26,14 @@ const dbAction = (...args) => {
 export const dbNames = [
   ...without(
     Object.keys(settingMap),
-    settingMap.setting,
-    settingMap.widgets
+    settingMap.setting
   ),
   'history',
-  'terminalCommandHistory',
-  'aiChatHistory',
-  'autoRunWidgets'
-]
-export const dbNamesForSync = [
-  ...without(
-    Object.keys(settingMap),
-    settingMap.setting,
-    settingMap.widgets
-  )
+  'terminalCommandHistory'
 ]
 
 export const dbNamesForWatch = [
-  ...dbNamesForSync,
-  'history',
-  'terminalCommandHistory',
-  'aiChatHistory',
-  'autoRunWidgets'
+  ...dbNames
 ]
 
 /**

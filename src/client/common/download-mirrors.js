@@ -1,6 +1,10 @@
-export default [
-  {
-    name: 'homepage',
-    url: 'https://electerm.html5beta.com'
-  }
-]
+import { packInfo } from './constants'
+
+export default packInfo.releases
+  ? [
+      {
+        name: 'OpsTerm releases',
+        url: packInfo.releases
+      }
+    ]
+  : []

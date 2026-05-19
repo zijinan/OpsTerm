@@ -4,12 +4,10 @@
 import {
   Button,
   Input,
-  AutoComplete,
   Form,
   Select
 } from 'antd'
 import { formItemLayout } from '../../../common/form-layout'
-import { uniqBy } from 'lodash-es'
 import Password from '../../common/password'
 import Upload from '../../common/upload'
 
@@ -40,13 +38,15 @@ export default function renderAuth (props) {
       key={key}
       className='mg1b'
       rules={[{
-        max: 13000, message: '13000 chars max'
+        max: 13000, message: '最多 13000 个字符'
       }]}
     >
       <FormItem noStyle name={key}>
         <TextArea
           placeholder={e(desc)}
           autoSize={{ minRows: 1 }}
+          autoComplete='off'
+          spellCheck={false}
         />
       </FormItem>
       <Upload
@@ -63,21 +63,6 @@ export default function renderAuth (props) {
     </FormItem>
   )
   if (authType === 'password') {
-    const opts = {
-      options: uniqBy(
-        store.bookmarks
-          .filter(d => d.password),
-        (d) => d.password
-      )
-        .map(d => {
-          return {
-            label: `${d.title ? `(${d.title})` : ''}${d.username || ''}:${d.host}-******`,
-            value: d.password
-          }
-        }),
-      placeholder: e('password'),
-      allowClear: false
-    }
     return (
       <FormItem
         {...formItemLayout}
@@ -85,14 +70,13 @@ export default function renderAuth (props) {
         name={formItemName}
         hasFeedback
         rules={[{
-          max: 1024, message: '1024 chars max'
+          max: 1024, message: '最多 1024 个字符'
         }]}
       >
-        <AutoComplete
-          {...opts}
-        >
-          <Password />
-        </AutoComplete>
+        <Password
+          placeholder={e('password')}
+          autoComplete='new-password'
+        />
       </FormItem>
     )
   }
@@ -131,11 +115,12 @@ export default function renderAuth (props) {
       name='passphrase'
       hasFeedback
       rules={[{
-        max: 1024, message: '1024 chars max'
+        max: 1024, message: '最多 1024 个字符'
       }]}
     >
       <Password
         placeholder={e('passphraseDesc')}
+        autoComplete='new-password'
       />
     </FormItem>,
     renderKeyField('certificate', 'certificate', 'certificate')

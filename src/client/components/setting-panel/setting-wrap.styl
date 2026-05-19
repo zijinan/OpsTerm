@@ -50,6 +50,27 @@
   top 0
   right 0
   padding 55px 20px 0 50px
+  .ant-tabs-nav
+    margin 0
+    &:before
+      border-bottom 0
+  &.ant-tabs-card
+    .ant-tabs-tab
+      border 0
+      border-radius 6px
+      background rgba(255, 255, 255, .045)
+      color var(--text-dark)
+      margin-right 6px
+      padding 7px 13px
+      transition background .16s ease, color .16s ease
+      &:hover
+        color var(--text)
+        background rgba(255, 255, 255, .075)
+    .ant-tabs-tab-active
+      background rgba(255, 255, 255, .1)
+      box-shadow inset 0 0 0 1px rgba(255, 255, 255, .07)
+      .ant-tabs-tab-btn
+        color var(--text)
 .setting-col
   ::-webkit-scrollbar
     width 0

@@ -164,7 +164,7 @@ export default class RdpSession extends PureComponent {
     try {
       await loadWasmModule()
     } catch (e) {
-      this.log(`Failed to load WASM module: ${e.message}`, 'error')
+      this.log(`加载 WASM 模块失败：${e.message}`, 'error')
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
       return
@@ -175,7 +175,7 @@ export default class RdpSession extends PureComponent {
     try {
       const canvas = this.canvasRef.current
       if (!canvas) {
-        this.log('Canvas ref not available', 'error')
+        this.log('画布引用不可用', 'error')
         this.setState({ loading: false })
         return
       }
@@ -210,7 +210,7 @@ export default class RdpSession extends PureComponent {
         },
         (filePath, fileName, fileSize) => {
           notification.success({
-            message: 'File downloaded from remote',
+            message: '已从远程下载文件',
             description: (
               <ShowItem to={filePath}>
                 {`${fileName} (${this.fileTransfer.formatFileSize(fileSize)})`}
@@ -274,14 +274,14 @@ export default class RdpSession extends PureComponent {
       canvas.focus()
 
       this.session.run().then((info) => {
-        this.log(`Session ended: ${info.reason()}`, 'info')
+        this.log(`会话已结束：${info.reason()}`, 'info')
         this.onSessionEnd()
       }).catch((e) => {
-        this.log(`Session error: ${this.formatError(e)}`, 'error')
+        this.log(`会话错误：${this.formatError(e)}`, 'error')
         this.onSessionEnd()
       })
     } catch (e) {
-      this.log(`Connection failed: ${this.formatError(e)}`, 'error')
+      this.log(`连接失败：${this.formatError(e)}`, 'error')
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
     }
@@ -291,15 +291,15 @@ export default class RdpSession extends PureComponent {
     if (e && typeof e === 'object' && '__wbg_ptr' in e) {
       try {
         const kindNames = {
-          0: 'General',
-          1: 'WrongPassword',
-          2: 'LogonFailure',
-          3: 'AccessDenied',
-          4: 'RDCleanPath',
-          5: 'ProxyConnect',
-          6: 'NegotiationFailure'
+          0: '通用错误',
+          1: '密码错误',
+          2: '登录失败',
+          3: '访问被拒绝',
+          4: 'RDP 清理路径',
+          5: '代理连接',
+          6: '协商失败'
         }
-        const kind = e.kind ? e.kind() : 'Unknown'
+        const kind = e.kind ? e.kind() : '未知错误'
         const bt = e.backtrace ? e.backtrace() : ''
         return `[${kindNames[kind] || kind}] ${bt}`
       } catch (_) { }
@@ -560,11 +560,11 @@ export default class RdpSession extends PureComponent {
     ]
 
     const files = await window.api.openDialog({
-      title: 'Choose files to upload to remote desktop',
-      message: 'Choose files to upload',
+      title: '选择要上传到远程桌面的文件',
+      message: '选择要上传的文件',
       properties
     }).catch((err) => {
-      this.log(`File dialog error: ${err.message}`, 'error')
+      this.log(`文件选择对话框错误：${err.message}`, 'error')
       return false
     })
 
@@ -572,7 +572,7 @@ export default class RdpSession extends PureComponent {
       return
     }
 
-    message.info('Ready to paste on remote to upload files', 5)
+    message.info('已准备好在远程桌面粘贴并上传文件', 5)
     this.setState({ uploadReady: true })
 
     if (this.fileTransfer) {
@@ -637,8 +637,8 @@ export default class RdpSession extends PureComponent {
       checkedChildren: window.translate('scaleViewport'),
       className: 'mg1l'
     }
-    const uploadTitle = window.translate('upload') || 'Upload files to remote'
-    const downloadTitle = window.translate('download') || 'Download files from remote'
+    const uploadTitle = window.translate('upload') || '上传文件到远程'
+    const downloadTitle = window.translate('download') || '从远程下载文件'
     return (
       <div
         className='pd1 fix session-v-info block'
@@ -686,7 +686,7 @@ export default class RdpSession extends PureComponent {
             />
           </Tooltip>
           <HelpIcon
-            link='https://github.com/electerm/electerm/wiki/RDP-File-Transfer'
+            link='https://example.invalid/opsterm/docs/rdp-file-transfer'
             className='mg2r mg1l'
           />
         </div>

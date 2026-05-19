@@ -19,12 +19,6 @@ const installSrc = require('./install-src')
 const { getConfig } = require('./get-config')
 const loadSshConfig = require('./ssh-config')
 const {
-  listWidgets,
-  runWidget,
-  stopWidget,
-  runWidgetFunc
-} = require('../widgets/load-widget')
-const {
   checkMigrate,
   migrate
 } = require('../migrate/migrate-1-to-2')
@@ -47,7 +41,7 @@ const {
   getPendingDeepLink
 } = require('./deep-link')
 const {
-  packInfo,
+  productIdentity,
   appPath,
   isMac,
   exePath,
@@ -69,7 +63,6 @@ const { safeEncrypt, safeDecrypt } = require('./safe-storage')
 const { initCommandLine } = require('./command-line')
 const { watchFile, unwatchFile } = require('./watch-file')
 const lookup = require('../common/lookup')
-const { AIchat, getStreamContent, stopStream } = require('./ai')
 
 // Security: whitelist of safe environment variables for Linux/Mac/Windows
 const SAFE_ENV_KEYS = [
@@ -204,12 +197,9 @@ function initIpc () {
       lastStateManager.set('windowSize', update)
     },
     saveUserConfig,
-    AIchat,
-    getStreamContent,
-    stopStream,
     setTitle: (title) => {
       const win = globalState.get('win')
-      win && win.setTitle(packInfo.name + ' - ' + title)
+      win && win.setTitle(productIdentity.productName + ' - ' + title)
     },
     setBackgroundColor: (color = '#33333300') => {
       const win = globalState.get('win')
@@ -220,10 +210,6 @@ function initIpc () {
     watchFile,
     unwatchFile,
     openFileWithEditor,
-    listWidgets,
-    runWidget,
-    stopWidget,
-    runWidgetFunc,
     registerDeepLink,
     unregisterDeepLink,
     checkProtocolRegistration,
@@ -240,7 +226,11 @@ function initIpc () {
     }
   }
   ipcMain.handle('async', (event, { name, args }) => {
-    return asyncGlobals[name](...args)
+    const fn = asyncGlobals[name]
+    if (!fn) {
+      throw new Error(`Unsupported IPC action: ${name}`)
+    }
+    return fn(...args)
   })
   ipcMain.handle('show-open-dialog-sync', async (event, ...args) => {
     const win = BrowserWindow.fromWebContents(event.sender)

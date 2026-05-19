@@ -6,6 +6,10 @@ const { dbAction } = require('./db')
 const { userConfigId, userNoEncryptConfigId } = require('../common/constants')
 const { getDbConfig } = require('./get-config')
 const globalState = require('./glob-state')
+const {
+  sanitizePersistedRiskyFeatureConfig,
+  sanitizeRiskyFeatureConfig
+} = require('../common/risk-feature-policy')
 
 const configNoEncryptFields = ['allowMultiInstance']
 
@@ -19,6 +23,7 @@ function hasNoEncryptFields (userConfig) {
 }
 
 exports.saveUserConfig = async (userConfig) => {
+  userConfig = sanitizeRiskyFeatureConfig(userConfig)
   const q = {
     _id: userConfigId
   }
@@ -43,10 +48,10 @@ exports.saveUserConfig = async (userConfig) => {
       upsert: true
     })
   }
+  const persistedConfig = sanitizePersistedRiskyFeatureConfig(conf, userConfig)
   return dbAction('data', 'update', q, {
     ...q,
-    ...conf,
-    ...userConfig
+    ...persistedConfig
   }, {
     upsert: true
   })

@@ -221,7 +221,7 @@ export default auto(function InfoModal (props) {
             </Link>
           </p>
           <p className='mg1b'>
-            <HeartOutlined /> <b className='mg1r'>{e('sponsorElecterm')} ➾</b>
+            <HeartOutlined /> <b className='mg1r'>支持项目 ➾</b>
             <Link to={sponsorLink} className='mg1l'>
               {sponsorLink}
             </Link>

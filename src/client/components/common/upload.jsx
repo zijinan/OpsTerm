@@ -19,8 +19,8 @@ const openFileSelect = async () => {
     'dontAddToRecent'
   ]
   const files = await window.api.openDialog({
-    title: 'Choose a file',
-    message: 'Choose a file',
+    title: '选择文件',
+    message: '选择文件',
     properties
   }).catch(() => false)
   if (!files || !files.length) {

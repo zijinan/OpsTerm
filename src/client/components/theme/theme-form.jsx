@@ -59,7 +59,7 @@ export default function ThemeForm (props) {
     // Check if the input has the prop
       if (!input[prop]) {
       // If not, set the flag to false and append the message
-        message += `Missing prop: ${prop}\n`
+        message += `缺少配置项：${prop}\n`
         // Skip the rest of the loop
         continue
       }
@@ -69,7 +69,7 @@ export default function ThemeForm (props) {
       // If yes, check if the prop value is a valid rgba color format
         if (!rgbaColorRegex.test(input[prop]) && !hexColorRegex.test(input[prop])) {
         // If not, set the flag to false and append the message
-          message += `Invalid color format for prop: ${prop}\n`
+          message += `颜色格式无效：${prop}\n`
           // Skip the rest of the loop
           continue
         }
@@ -77,7 +77,7 @@ export default function ThemeForm (props) {
       // If no, check if the prop value is a valid hex color format
         if (!hexColorRegex.test(input[prop])) {
         // If not, set the flag to false and append the message
-          message += `Invalid hex color format for prop: ${prop}\n`
+          message += `十六进制颜色格式无效：${prop}\n`
           // Skip the rest of the loop
           continue
         }
@@ -87,7 +87,7 @@ export default function ThemeForm (props) {
     const keys = Object.keys(input)
     for (const key of keys) {
       if (!validThemeProps.includes(key)) {
-        message += `Not supported prop: ${key}\n`
+        message += `不支持的配置项：${key}\n`
       }
     }
     if (message) {
@@ -212,10 +212,10 @@ export default function ThemeForm (props) {
         name='themeText'
         hasFeedback
         rules={[{
-          max: 1000, message: '1000 chars max'
+          max: 1000, message: '最多 1000 个字符'
         }, {
           required: true,
-          message: 'theme config required'
+          message: '请输入主题配置'
         }, {
           validator: validateInput
         }]}
@@ -258,9 +258,9 @@ export default function ThemeForm (props) {
         hasFeedback
         name='themeName'
         rules={[{
-          max: 30, message: '30 chars max'
+          max: 30, message: '最多 30 个字符'
         }, {
-          required: true, message: 'theme name required'
+          required: true, message: '请输入主题名称'
         }]}
       >
         <InputAutoFocus

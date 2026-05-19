@@ -14,9 +14,9 @@ export default function SerialPathSelector ({
   return (
     <FormItem
       {...formItemLayout}
-      label='path'
+      label='串口路径'
       rules={[{
-        required: true, message: 'path required'
+        required: true, message: '请选择串口路径'
       }]}
       normalize={props.trim}
     >
@@ -31,7 +31,7 @@ export default function SerialPathSelector ({
       </FormItem>
       <Spin spinning={loaddingSerials}>
         <span onClick={store.handleGetSerials} className='pointer'>
-          <ReloadOutlined /> {e('reload')} serials
+          <ReloadOutlined /> {e('reload')} 串口
         </span>
       </Spin>
     </FormItem>

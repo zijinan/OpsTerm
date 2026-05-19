@@ -6,7 +6,6 @@ import initState from './init-state'
 import loadDataExtend from './load-data'
 import dbUpgradeExtend from './db-upgrade'
 import eventExtend from './event'
-import syncExtend from './sync'
 import appUpgradeExtend from './app-upgrade'
 import bookmarkGroupExtend from './bookmark-group'
 import bookmarkExtend from './bookmark'
@@ -24,14 +23,12 @@ import transferHistoryExtend from './transfer-history'
 import batchInputHistory from './batch-input-history'
 import transferExtend from './transfer-list'
 import addressBookmarkExtend from './address-bookmark'
-import widgetsExtend from './widgets'
 import mcpHandlerExtend from './mcp-handler'
 import workspaceExtend from './workspace'
 import isColorDark from '../common/is-color-dark'
 import { getReverseColor } from '../common/reverse-color'
 import { uniq } from 'lodash-es'
 import deepCopy from 'json-deep-copy'
-import getBrand from '../components/ai/get-brand'
 import {
   settingMap,
   terminalSshConfigType,
@@ -101,15 +98,6 @@ class Store {
   }
 
   get rightPanelTitle () {
-    const {
-      rightPanelTab,
-      config: {
-        baseURLAI
-      }
-    } = window.store
-    if (rightPanelTab === 'ai') {
-      return getBrand(baseURLAI).brand || 'Custom AI Model'
-    }
     return createTitle(window.store.currentTab)
   }
 
@@ -233,16 +221,21 @@ class Store {
     const themeConf = store.getUiThemeConfig()
     return {
       token: {
-        borderRadius: 3,
-        colorPrimary: themeConf.primary,
-        colorBgBase: themeConf.main,
-        colorError: themeConf.error,
+        borderRadius: 10,
+        colorPrimary: themeConf.accent || themeConf.primary,
+        colorBgBase: themeConf.background || themeConf.main,
+        colorBgContainer: themeConf.surface || themeConf.main,
+        colorBgElevated: themeConf.surfaceElevated || themeConf['main-light'],
+        colorBorder: themeConf.borderSubtle || themeConf['main-light'],
+        colorError: themeConf.danger || themeConf.error,
         colorInfo: themeConf.info,
         colorSuccess: themeConf.success,
-        colorWarning: themeConf.warn,
-        colorTextBase: themeConf.text,
-        colorLink: themeConf['text-light'],
-        motion: false
+        colorWarning: themeConf.warning || themeConf.warn,
+        colorTextBase: themeConf.textPrimary || themeConf.text,
+        colorTextSecondary: themeConf.textSecondary || themeConf['text-dark'],
+        colorLink: themeConf.accent || themeConf['text-light'],
+        boxShadow: `0 18px 55px rgba(0, 0, 0, 0.34), 0 0 34px ${themeConf.accentGlow || 'rgba(77, 227, 208, 0.12)'}`,
+        motion: true
       },
       algorithm: isColorDark(themeConf.main) ? theme.darkAlgorithm : theme.defaultAlgorithm
     }
@@ -288,7 +281,6 @@ class Store {
 loadDataExtend(Store)
 eventExtend(Store)
 dbUpgradeExtend(Store)
-syncExtend(Store)
 appUpgradeExtend(Store)
 bookmarkGroupExtend(Store)
 bookmarkExtend(Store)
@@ -306,7 +298,6 @@ transferHistoryExtend(Store)
 batchInputHistory(Store)
 transferExtend(Store)
 addressBookmarkExtend(Store)
-widgetsExtend(Store)
 mcpHandlerExtend(Store)
 workspaceExtend(Store)
 

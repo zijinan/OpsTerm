@@ -42,7 +42,7 @@ export const commonFields = {
     type: 'colorTitle',
     name: 'host',
     label: () => e('host'),
-    rules: [{ required: true, message: e('host') + ' required' }]
+    rules: [{ required: true, message: '请输入主机地址' }]
   },
 
   colorTitle: {
@@ -87,7 +87,7 @@ export const commonFields = {
     type: 'number',
     name: 'port',
     label: () => e('port'),
-    rules: [{ required: true, message: 'port required' }]
+    rules: [{ required: true, message: '请输入端口' }]
   },
 
   description: {
@@ -113,7 +113,7 @@ export const commonFields = {
   setEnv: {
     type: 'input',
     name: 'setEnv',
-    label: 'SetEnv',
+    label: '环境变量',
     props: { placeholder: 'SEC=xxx BEC=xxxx' }
   },
 
@@ -147,7 +147,7 @@ export const commonFields = {
     type: 'autocomplete',
     name: 'envLang',
     label: 'ENV:LANG',
-    rules: [{ max: 130, message: '130 chars max' }],
+    rules: [{ max: 130, message: '最多 130 个字符' }],
     options: commonLangOptions,
     props: { placeholder: 'en_US.UTF-8' }
   },
@@ -156,7 +156,7 @@ export const commonFields = {
     type: 'autocomplete',
     name: 'term',
     label: () => e('terminalType'),
-    rules: [{ required: true, message: 'terminal type required' }],
+    rules: [{ required: true, message: '请选择终端类型' }],
     options: terminalTypes.map(t => ({ label: t, value: t }))
   },
 
@@ -171,7 +171,7 @@ export const commonFields = {
     type: 'input',
     name: 'fontFamily',
     label: () => e('fontFamily'),
-    rules: [{ max: 130, message: '130 chars max' }],
+    rules: [{ max: 130, message: '最多 130 个字符' }],
     props: { placeholder: defaultSettings.fontFamily }
   },
 
@@ -262,6 +262,16 @@ export const terminalSettings = [
 
 export const sshSettings = [
   {
+    type: 'info',
+    name: 'sshHostKeyNotice',
+    props: {
+      showIcon: true,
+      className: 'mg1b',
+      message: 'SSH 主机密钥校验',
+      description: '首次连接会要求确认 SHA256 指纹。主机密钥变更或被撤销时会阻止连接，直到修复 known_hosts。'
+    }
+  },
+  {
     type: 'switch',
     name: 'enableSsh',
     label: 'SSH',
@@ -279,8 +289,21 @@ export const sshSettings = [
     label: () => e('ignoreKeyboardInteractive'),
     valuePropName: 'checked'
   },
+  {
+    type: 'sshAgent',
+    name: 'useSshAgent'
+  },
+  { type: 'switch', name: 'isMFA', label: () => e('MFA/OTP'), valuePropName: 'checked' },
+  commonFields.description,
+  commonFields.startDirectoryLocal,
+  commonFields.startDirectory,
+  commonFields.runScripts,
+  commonFields.setEnv,
+  commonFields.interactiveValues,
+  commonFields.envLang,
+  commonFields.encode,
   commonFields.enableTerminalImage,
-  ...terminalSettings.slice(0, -1), // All except terminalBackground
+  ...terminalSettings.slice(0, -1),
   commonFields.x11,
   commonFields.terminalBackground
 ]
@@ -298,26 +321,13 @@ export const basicAuthFields = [
 ]
 
 export const sshAuthFields = [
-  commonFields.category,
   commonFields.title,
   { ...commonFields.host, type: 'sshHostSelector' },
+  commonFields.port,
   commonFields.username,
   { type: 'sshAuthTypeSelector', name: 'authType', label: '' },
   { type: 'sshAuthSelector', name: '__auth__', label: '', formItemName: 'password' },
-  commonFields.port,
-  {
-    type: 'sshAgent',
-    name: 'useSshAgent'
-  },
-  { type: 'switch', name: 'isMFA', label: () => e('MFA/OTP'), valuePropName: 'checked' },
-  commonFields.runScripts,
-  commonFields.description,
-  commonFields.setEnv,
-  commonFields.startDirectoryLocal,
-  commonFields.startDirectory,
-  commonFields.interactiveValues,
-  commonFields.envLang,
-  commonFields.encode,
+  commonFields.category,
   commonFields.type
 ]
 

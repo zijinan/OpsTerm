@@ -68,14 +68,14 @@ export default class ShortcutEdit extends PureComponent {
 
   warnCtrolKey = throttle(() => {
     message.info(
-      'Must have one of Ctrl or Shift or Alt or Meta key',
+      '必须包含 Ctrl、Shift、Alt 或 Meta 中的一个按键',
       undefined
     )
   }, 3000)
 
   warnExist = throttle(() => {
     message.info(
-      'Shortcut already exists',
+      '快捷键已存在',
       undefined
     )
   }, 3000)

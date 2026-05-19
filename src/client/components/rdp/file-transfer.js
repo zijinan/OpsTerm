@@ -148,7 +148,7 @@ export class FileTransferManager {
           }
         }
       } catch (e) {
-        this.log(`Failed to read file: ${e.message}`, 'error')
+        this.log(`读取文件失败：${e.message}`, 'error')
         this.getSession().invokeExtension(new Extension('submit_file_contents', {
           stream_id: request.streamId,
           is_error: true,
@@ -232,16 +232,16 @@ export class FileTransferManager {
   async handleFileDownload (fileInfo) {
     try {
       const savePath = await window.api.openDialog({
-        title: `Save ${fileInfo.name}`,
-        message: `Choose where to save ${fileInfo.name}`,
+        title: `保存 ${fileInfo.name}`,
+        message: `选择 ${fileInfo.name} 的保存位置`,
         properties: ['openDirectory', 'createDirectory']
       }).catch((err) => {
-        this.log(`Save dialog error: ${err.message}`, 'error')
+        this.log(`保存对话框错误：${err.message}`, 'error')
         return false
       })
 
       if (!savePath || !savePath.length) {
-        this.log('Download cancelled by user', 'info')
+        this.log('用户已取消下载', 'info')
         return
       }
 
@@ -272,19 +272,19 @@ export class FileTransferManager {
         })
       })
 
-      this.log(`Downloaded ${fileInfo.name} (${filesize(fileInfo._totalSize)}) to ${fullPath}`, 'success')
+      this.log(`已下载 ${fileInfo.name}（${filesize(fileInfo._totalSize)}）到 ${fullPath}`, 'success')
       if (this.onDownloadComplete) {
         this.onDownloadComplete(fullPath, fileInfo.name, fileInfo._totalSize)
       }
     } catch (e) {
-      this.log(`Failed to save file: ${e.message}`, 'error')
+      this.log(`保存文件失败：${e.message}`, 'error')
     }
   }
 
   async uploadFiles (files) {
     const sess = this.getSession()
     if (!sess) {
-      this.log('File transfer not available - no session', 'error')
+      this.log('文件传输不可用：没有会话', 'error')
       return
     }
 
@@ -303,7 +303,7 @@ export class FileTransferManager {
       const initiateFileCopyExt = new window.ironRdp.Extension('initiate_file_copy', fileDescriptors)
       sess.invokeExtension(initiateFileCopyExt)
     } catch (err) {
-      this.log(`Failed to initiate file copy: ${err.message}`, 'error')
+      this.log(`发起文件复制失败：${err.message}`, 'error')
       this.setUploadInProgress(false)
     }
   }
@@ -318,7 +318,7 @@ export class FileTransferManager {
           fileInfos.push({ ...stat, filePath, path: filePath })
         }
       } catch (err) {
-        this.log(`Invalid file path: ${filePath}, error: ${err.message}`, 'warn')
+        this.log(`文件路径无效：${filePath}，错误：${err.message}`, 'warn')
       }
     }
 
@@ -330,12 +330,12 @@ export class FileTransferManager {
   downloadFiles () {
     const sess = this.getSession()
     if (!sess) {
-      this.log('File transfer not available - no session', 'error')
+      this.log('文件传输不可用：没有会话', 'error')
       return
     }
 
     if (this.pendingDownloads.size === 0) {
-      this.log('No files available for download', 'info')
+      this.log('没有可下载的文件', 'info')
       return
     }
 
@@ -356,7 +356,7 @@ export class FileTransferManager {
 
         sess.invokeExtension(requestSizeExt)
       } catch (err) {
-        this.log(`Failed to request ${fileInfo.name || `file_${index}`}: ${err.message}`, 'error')
+        this.log(`请求文件失败 ${fileInfo.name || `file_${index}`}：${err.message}`, 'error')
       }
     })
   }

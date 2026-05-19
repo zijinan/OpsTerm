@@ -39,7 +39,7 @@ const sshConfig = {
     },
     {
       key: 'settings',
-      label: e('settings'),
+      label: e('advanced'),
       fields: sshSettings
     },
     quickCommandsTab(),

@@ -3,8 +3,9 @@ const {
 } = require('electron')
 const { createWindow } = require('./create-window')
 const {
-  packInfo
+  productIdentity
 } = require('../common/runtime-constants')
+const { applyAppIdentity } = require('../common/app-identity')
 const { initCommandLine } = require('./command-line')
 const globalState = require('./glob-state')
 const { getUserConfigNoEnc, getDbConfig } = require('./get-config')
@@ -22,7 +23,7 @@ const GPU_ERROR_SUGGESTION = `
 ⚠️  GPU Process Error Detected
 ================================================================================
 If you encounter GPU process crashes (exit_code=-2147483645 or similar),
-try running electerm with one of these flags:
+try running ${productIdentity.executableName} with one of these flags:
 
   1. --no-sandbox          (Recommended - run without sandbox)
   2. --disable-gpu        (Disable GPU rendering)
@@ -33,9 +34,9 @@ Or set environment variable:
   set DISABLE_GPU=1
 
 Example:
-  electerm.exe --no-sandbox
+  ${productIdentity.executableName}.exe --no-sandbox
   or
-  set DISABLE_GPU=1 && electerm.exe
+  set DISABLE_GPU=1 && ${productIdentity.executableName}.exe
 ================================================================================
 `
 
@@ -69,7 +70,8 @@ process.on('uncaughtException', (error) => {
 })
 
 exports.createApp = async function () {
-  app.setName(packInfo.name)
+  const identityPaths = applyAppIdentity()
+  log.info('app identity', productIdentity.productName, productIdentity.appId, productIdentity.protocolScheme, 'userData', identityPaths.userDataPath, 'logs', identityPaths.logsPath)
   // Handle GPU issues on Linux
   // On Linux, disable GPU for compatibility
   if (process.platform === 'linux' || process.env.DISABLE_GPU) {

@@ -6,6 +6,7 @@ import InputAutoFocus from '../common/input-auto-focus'
 import HelpIcon from '../common/help-icon'
 
 const e = window.translate
+const wiki = 'https://example.invalid/opsterm/docs/quick-connect'
 
 /**
  * Connect using parsed options
@@ -29,7 +30,6 @@ export default function QuickConnect ({ batch, inputOnly }) {
   const [inputValue, setInputValue] = useState('')
   const inputRef = useRef(null)
 
-  // When inputOnly is true, always show the input (without auto-focus)
   useEffect(() => {
     if (inputOnly) {
       setShowInput(true)
@@ -56,7 +56,7 @@ export default function QuickConnect ({ batch, inputOnly }) {
 
     const opts = window.store.parseQuickConnect(inputValue)
     if (!opts) {
-      return message.error('Format error, please check the input', 10)
+      return message.error('格式错误，请检查输入内容', 10)
     }
 
     connectWithOptions(opts, batch)
@@ -74,7 +74,7 @@ export default function QuickConnect ({ batch, inputOnly }) {
       onChange: handleChange,
       className: 'width-100 quick-connect-input',
       onPressEnter: handleConnect,
-      placeholder: 'ssh|rdp|vnc|spice|serial|http|https://[username]:[password]@host:port?opts={...}',
+      placeholder: 'ssh://用户@主机:端口 或 host:22',
       prefix: inputOnly ? <HelpIcon link={wiki} /> : undefined
     }
     const iconProps = {
@@ -97,9 +97,7 @@ export default function QuickConnect ({ batch, inputOnly }) {
       </Space.Compact>
     )
   }
-  const wiki = 'https://github.com/electerm/electerm/wiki/quick-connect'
 
-  // If inputOnly is true, don't show the button, just render input directly
   if (inputOnly) {
     return renderInput()
   }

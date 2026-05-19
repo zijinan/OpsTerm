@@ -8,13 +8,22 @@ async function runCmd (ws, msg) {
   const { id, pid, cmd } = msg
   const term = terminals(pid)
   let txt = ''
-  if (term) {
-    txt = await term.runCmd(cmd, id)
+  try {
+    if (term) {
+      txt = await term.runCmd(cmd, id)
+    }
+    ws.s({
+      id,
+      data: txt
+    })
+  } catch (err) {
+    ws.s({
+      id,
+      error: {
+        message: err?.message || 'run command failed'
+      }
+    })
   }
-  ws.s({
-    id,
-    data: txt
-  })
 }
 
 function resize (ws, msg) {

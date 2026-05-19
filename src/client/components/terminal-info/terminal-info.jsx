@@ -13,19 +13,37 @@ import RunCmd from './run-cmd'
 import { runCmd } from '../terminal/terminal-apis'
 import './terminal-info.styl'
 
-export default class TerminalInfoContent extends PureComponent {
-  state = {
+function getDefaultState () {
+  return {
     uptime: '',
     cpu: '',
     mem: {},
     swap: {},
     activities: [],
     disks: [],
-    network: {}
+    network: {},
+    monitorStatus: {},
+    monitorRefreshId: 0
+  }
+}
+
+export default class TerminalInfoContent extends PureComponent {
+  state = getDefaultState()
+
+  componentDidUpdate (prevProps) {
+    if (prevProps.pid !== this.props.pid) {
+      this.setState(getDefaultState())
+    }
   }
 
   setStateRef = (...args) => {
     this.setState(...args)
+  }
+
+  refreshMonitor = () => {
+    this.setState({
+      monitorRefreshId: Date.now()
+    })
   }
 
   killProcess = async (id) => {
@@ -38,12 +56,13 @@ export default class TerminalInfoContent extends PureComponent {
 
   render () {
     const { props, state } = this
-    if (props.rightPanelTab === 'ai') {
-      return null
-    }
     return (
       <>
-        <TerminalInfoBase {...props} {...state} />
+        <TerminalInfoBase
+          {...props}
+          {...state}
+          refreshMonitor={this.refreshMonitor}
+        />
         <TerminalInfoUp {...props} {...state} />
         <TerminalInfoResource
           {...props} {...state}
@@ -55,7 +74,11 @@ export default class TerminalInfoContent extends PureComponent {
         />
         <TerminalInfoNetwork {...props} {...state} />
         <TerminalInfoDisk {...props} {...state} />
-        <RunCmd {...props} setState={this.setStateRef} />
+        <RunCmd
+          {...props}
+          monitorRefreshId={state.monitorRefreshId}
+          setState={this.setStateRef}
+        />
       </>
     )
   }

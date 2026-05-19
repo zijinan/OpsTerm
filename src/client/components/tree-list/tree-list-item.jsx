@@ -13,6 +13,10 @@ function areEqual (prevProps, nextProps) {
   const nextSelected = nextProps.selectedItemId === nextProps.item.id
   const prevSearchSelected = Boolean(prevProps.searchSelected)
   const nextSearchSelected = Boolean(nextProps.searchSelected)
+  const prevHostMeta = prevProps.hostMeta || {}
+  const nextHostMeta = nextProps.hostMeta || {}
+  const prevGroupMeta = prevProps.groupMeta || {}
+  const nextGroupMeta = nextProps.groupMeta || {}
 
   return prevProps.isGroup === nextProps.isGroup &&
     prevProps.parentId === nextProps.parentId &&
@@ -24,7 +28,17 @@ function areEqual (prevProps, nextProps) {
     prevProps.itemLevel === nextProps.itemLevel &&
     prevProps.itemColor === nextProps.itemColor &&
     prevProps.itemDescription === nextProps.itemDescription &&
-    prevProps.itemLabel === nextProps.itemLabel
+    prevProps.itemLabel === nextProps.itemLabel &&
+    prevHostMeta.endpoint === nextHostMeta.endpoint &&
+    prevHostMeta.typeLabel === nextHostMeta.typeLabel &&
+    prevHostMeta.healthState === nextHostMeta.healthState &&
+    prevHostMeta.healthLabel === nextHostMeta.healthLabel &&
+    prevHostMeta.healthTitle === nextHostMeta.healthTitle &&
+    prevHostMeta.latencyLabel === nextHostMeta.latencyLabel &&
+    prevHostMeta.securityState === nextHostMeta.securityState &&
+    prevHostMeta.lastConnectionTime === nextHostMeta.lastConnectionTime &&
+    prevGroupMeta.hostCount === nextGroupMeta.hostCount &&
+    prevGroupMeta.sshCount === nextGroupMeta.sshCount
 }
 
 function TreeListItem (props) {
@@ -96,6 +110,9 @@ function TreeListItem (props) {
     'data-item-id': item.id,
     'data-parent-id': props.parentId,
     'data-is-group': isGroup ? 'true' : 'false',
+    'data-health-state': props.hostMeta?.healthState || '',
+    'data-security-state': props.hostMeta?.securityState || '',
+    'data-last-connection-time': props.hostMeta?.lastConnectionTime || '',
     onDragOver,
     onDragStart,
     onDragEnter,
@@ -110,6 +127,44 @@ function TreeListItem (props) {
     'data-parent-id': props.parentId
   }
   const key = item.id || uid()
+  const groupCount = isGroup && props.groupMeta
+    ? (
+      <span className='tree-item-group-count'>
+        {props.groupMeta.hostCount || 0}
+      </span>
+      )
+    : null
+  const hostMeta = !isGroup && props.hostMeta
+    ? (
+      <span className='tree-item-host-meta'>
+        <span className='tree-item-type-chip'>{props.hostMeta.typeLabel}</span>
+        {
+          props.hostMeta.endpoint
+            ? <span className='tree-item-host-endpoint elli'>{props.hostMeta.endpoint}</span>
+            : null
+        }
+        <span
+          className={`tree-item-status-dot health-${props.hostMeta.healthState} security-${props.hostMeta.securityState}`}
+          title={props.hostMeta.healthTitle}
+        />
+        <span
+          className={`tree-item-health-chip health-${props.hostMeta.healthState}`}
+          title={props.hostMeta.healthTitle}
+        >
+          {props.hostMeta.healthLabel}
+        </span>
+        {
+          props.hostMeta.latencyLabel
+            ? (
+              <span className='tree-item-latency' title={props.hostMeta.healthTitle}>
+                {props.hostMeta.latencyLabel}
+              </span>
+              )
+            : null
+        }
+      </span>
+      )
+    : null
   return (
     <div
       {...propsAll}
@@ -118,7 +173,11 @@ function TreeListItem (props) {
       <div
         {...titleProps}
       >
-        {colorTag}{tag}{titleHighlight}
+        <span className='tree-item-main-title elli'>
+          {colorTag}{tag}{titleHighlight}
+        </span>
+        {groupCount}
+        {hostMeta}
       </div>
     </div>
   )

@@ -34,7 +34,7 @@ export default function renderRunScripts () {
               suffix='ms'
               max={65535}
               className='number-input'
-              rules={[{ required: true, message: e('loginScriptDelay') + ' required' }]}
+              rules={[{ required: true, message: '请输入登录脚本延迟' }]}
             />
           </FormItem>
           <Space.Compact>

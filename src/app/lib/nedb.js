@@ -6,9 +6,16 @@
 const { resolve } = require('path')
 const fs = require('fs')
 const Datastore = require('@electerm/nedb')
+const { getAppDataPath, getDbFileName } = require('../common/data-path')
+const {
+  prepareCredentialRecordForStorage,
+  removeCredentialRecord,
+  resolveCredentialRecordForRuntime,
+  shouldProtectCredentials
+} = require('../common/credential-ref')
 
 // Tables whose stored data values should be encrypted at rest
-const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory', 'aiChatHistory'])
+const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory'])
 
 // Within the 'data' table, only this specific record is encrypted
 const DATA_ENC_ID = 'userConfig'
@@ -16,17 +23,17 @@ const DATA_ENC_ID = 'userConfig'
 // Prefix added to stored strings to mark them as encrypted
 const ENC_PREFIX = 'enc:'
 
-function createDb (appPath, defaultUserName, { enc, dec } = {}) {
+function createDb (appPath, defaultUserName, { enc, dec, credentialStore } = {}) {
   const db = {}
 
-  const appDataPath = process.env.DATA_PATH || resolve(appPath, 'electerm')
+  const appDataPath = getAppDataPath(appPath)
 
   if (!fs.existsSync(appDataPath)) {
     fs.mkdirSync(appDataPath, { recursive: true })
   }
 
   const reso = (name) => {
-    return resolve(appDataPath, 'users', defaultUserName, `electerm.${name}.nedb`)
+    return resolve(appDataPath, 'users', defaultUserName, getDbFileName(name))
   }
   const tables = [
     'bookmarks',
@@ -41,9 +48,7 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     'profiles',
     'workspaces',
     'history',
-    'terminalCommandHistory',
-    'aiChatHistory',
-    'autoRunWidgets'
+    'terminalCommandHistory'
   ]
 
   tables.forEach(table => {
@@ -84,19 +89,37 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     return ENC_TABLES.has(dbName)
   }
 
+  function shouldUseCredentialStore (dbName) {
+    return credentialStore && shouldProtectCredentials(dbName)
+  }
+
   /**
    * Wrap a result document by decrypting its `data` field when needed.
    * nedb stores the full document object directly, so we JSON-parse the
    * serialised data field that was encrypted during writes.
    */
   function decryptDoc (dbName, doc) {
-    if (!dec || !doc || !needsEnc(dbName, doc._id)) return doc
+    if (!doc) return doc
+    if (!dec || !needsEnc(dbName, doc._id)) {
+      return shouldUseCredentialStore(dbName)
+        ? resolveCredentialRecordForRuntime(doc, {
+          dbName,
+          credentialStore
+        })
+        : doc
+    }
     if (!doc._encdata) return doc
     try {
       const plain = decryptData(doc._encdata)
       const parsed = JSON.parse(plain)
       const { _encdata: _, ...rest } = doc
-      return { ...rest, ...parsed }
+      const output = { ...rest, ...parsed }
+      return shouldUseCredentialStore(dbName)
+        ? resolveCredentialRecordForRuntime(output, {
+          dbName,
+          credentialStore
+        })
+        : output
     } catch (e) {
       return doc
     }
@@ -106,11 +129,33 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
    * Wrap a document for storage by encrypting its payload when needed.
    */
   function encryptDoc (dbName, doc) {
-    if (!needsEnc(dbName, doc._id)) return doc
-    const { _id, ...payload } = doc
+    let output = doc
+    if (shouldUseCredentialStore(dbName)) {
+      output = prepareCredentialRecordForStorage(doc, {
+        dbName,
+        credentialStore
+      })
+    }
+    if (!needsEnc(dbName, output._id)) return output
+    const { _id, ...payload } = output
     const jsonStr = JSON.stringify(payload)
     const encrypted = encryptData(jsonStr)
     return _id !== undefined ? { _id, _encdata: encrypted } : { _encdata: encrypted }
+  }
+
+  function removeCredentialRefsForQuery (dbName, query) {
+    if (!shouldUseCredentialStore(dbName)) {
+      return
+    }
+    db[dbName].findOne(query, (err, result) => {
+      if (err || !result) {
+        return
+      }
+      removeCredentialRecord(decryptDoc(dbName, result), {
+        dbName,
+        credentialStore
+      })
+    })
   }
 
   const dbAction = (dbName, op, ...args) => {
@@ -162,6 +207,12 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
             resolve(result)
           })
         }
+      } else if (op === 'remove') {
+        removeCredentialRefsForQuery(dbName, args[0] || {})
+        db[dbName][op](...args, (err, result) => {
+          if (err) return reject(err)
+          resolve(result)
+        })
       } else {
         db[dbName][op](...args, (err, result) => {
           if (err) return reject(err)

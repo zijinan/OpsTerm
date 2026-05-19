@@ -75,7 +75,7 @@ export default class ContextMenu extends PureComponent {
       submenu
     } = item
     if (type === 'hr') {
-      return <hr />
+      return <hr key={`context-hr-${i}`} />
     }
     let baseCls = 'context-item'
     if (module && this.modules[module]) {
@@ -105,6 +105,9 @@ export default class ContextMenu extends PureComponent {
       className,
       {
         'with-sub-menu': submenu
+      },
+      {
+        'has-shortcut': subText
       }
     )
     const act = requireConfirm || submenu
@@ -116,7 +119,10 @@ export default class ContextMenu extends PureComponent {
         className={cls}
         onClick={act}
       >
-        {iconElem}{iconElem ? ' ' : ''}{text}
+        <span className='context-item-label'>
+          {iconElem}
+          <span className='context-item-text'>{text}</span>
+        </span>
         {
           this.renderSubText(subText)
         }

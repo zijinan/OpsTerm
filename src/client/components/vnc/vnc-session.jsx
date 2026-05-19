@@ -312,12 +312,12 @@ export default class VncSession extends PureComponent {
         if (this._FBU.x === 1 && this._FBU.y !== 0) {
           let msg = ''
           switch (this._FBU.y) {
-            case 1: msg = 'Resize is administratively prohibited'; break
-            case 2: msg = 'Out of resources'; break
-            case 3: msg = 'Invalid screen layout'; break
-            default: msg = 'Unknown reason'; break
+            case 1: msg = '管理员禁止调整大小'; break
+            case 2: msg = '资源不足'; break
+            case 3: msg = '屏幕布局无效'; break
+            default: msg = '未知原因'; break
           }
-          console.warn('Server did not accept the resize request: ' + msg)
+          console.warn('服务器未接受调整大小请求：' + msg)
         } else {
           this._resize(this._FBU.width, this._FBU.height)
         }
@@ -397,7 +397,7 @@ export default class VncSession extends PureComponent {
   }
 
   onSecurityfailure = (event) => {
-    message.error('Security Failure: ' + event.detail?.reason)
+    message.error('安全校验失败：' + event.detail?.reason)
   }
 
   onOk = (res) => {
@@ -428,7 +428,7 @@ export default class VncSession extends PureComponent {
   }
 
   onBell = (event) => {
-    message.warning('Bell')
+    message.warning('远程响铃')
   }
 
   onDesktopname = (event) => {
@@ -447,7 +447,7 @@ export default class VncSession extends PureComponent {
       return []
     }
     return screens.map((s, i) => ({
-      name: `Screen ${i + 1}`,
+      name: `屏幕 ${i + 1}`,
       ...s,
       id: s.id !== undefined ? s.id : i
     }))

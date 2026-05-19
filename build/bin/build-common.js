@@ -4,7 +4,7 @@
 
 const { exec } = require('child_process')
 const { resolve } = require('path')
-const { writeFileSync, readFileSync } = require('fs')
+const { writeFileSync, readFileSync, existsSync } = require('fs')
 const replace = require('replace-in-file')
 const { rm, mv } = require('shelljs')
 
@@ -245,4 +245,56 @@ exports.patchNsisKeepShortcuts = function patchNsisKeepShortcuts () {
     fs.writeFileSync(templatePath, patched, 'utf-8')
     console.log('NSIS keep-shortcuts patch: applied successfully')
   }
+}
+
+/**
+ * On Windows, app-builder's built-in `rcedit` command downloads the legacy
+ * winCodeSign 7z bundle. That archive contains macOS symlinks and fails to
+ * extract unless Developer Mode/admin symlink privileges are available.
+ *
+ * Use the local npm `rcedit` package instead, so branded Windows installers can
+ * be built in a normal user shell.
+ */
+exports.patchElectronBuilderWindowsRcedit = function patchElectronBuilderWindowsRcedit () {
+  if (process.platform !== 'win32') {
+    return
+  }
+
+  const path = require('path')
+  const rceditDir = path.resolve(path.dirname(require.resolve('rcedit')), '../bin')
+  const rceditX64 = path.join(rceditDir, 'rcedit-x64.exe')
+  const rceditIa32 = path.join(rceditDir, 'rcedit.exe')
+  if (!existsSync(rceditX64) || !existsSync(rceditIa32)) {
+    throw new Error('rcedit package binaries are missing. Run npm install before Windows packaging.')
+  }
+  process.env.ELECTRON_BUILDER_RCEDIT_PATH = rceditDir
+
+  const packagerPath = path.join(
+    require.resolve('app-builder-lib/package.json'),
+    '../out/winPackager.js'
+  )
+  const original = readFileSync(packagerPath, 'utf8')
+  const marker = 'process.env.ELECTRON_BUILDER_RCEDIT_PATH'
+  if (original.includes(marker)) {
+    console.log('electron-builder rcedit patch: already applied')
+    return
+  }
+
+  const needle = `if (process.platform === "win32" || process.platform === "darwin") {
+            await (0, builder_util_1.executeAppBuilder)(["rcedit", "--args", JSON.stringify(args)], undefined /* child-process */, {}, 3 /* retry three times */);
+        }`
+  const replacement = `if (process.platform === "win32" && process.env.ELECTRON_BUILDER_RCEDIT_PATH) {
+            const rceditExe = path.join(process.env.ELECTRON_BUILDER_RCEDIT_PATH, arch === builder_util_1.Arch.ia32 ? "rcedit.exe" : "rcedit-x64.exe");
+            await (0, builder_util_1.exec)(rceditExe, args);
+        }
+        else if (process.platform === "win32" || process.platform === "darwin") {
+            await (0, builder_util_1.executeAppBuilder)(["rcedit", "--args", JSON.stringify(args)], undefined /* child-process */, {}, 3 /* retry three times */);
+        }`
+  const patched = original.replace(needle, replacement)
+  if (patched === original) {
+    throw new Error('electron-builder rcedit patch pattern not found')
+  }
+
+  writeFileSync(packagerPath, patched, 'utf8')
+  console.log(`electron-builder rcedit patch: using ${rceditDir}`)
 }

@@ -4,8 +4,9 @@ const { safeEncrypt, safeDecrypt } = require('./safe-storage')
 const { resolve: pathResolve } = require('path')
 const fs = require('fs')
 const { randomBytes } = require('crypto')
+const { getAppDataPath } = require('../common/data-path')
 
-const appDataPath = process.env.DATA_PATH || pathResolve(appPath, 'electerm')
+const appDataPath = getAppDataPath(appPath)
 const keyFilePath = pathResolve(appDataPath, 'users', defaultUserName, 'storage-key.enc')
 
 let _cachedStorageKey = null

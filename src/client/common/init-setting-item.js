@@ -4,6 +4,7 @@
 
 import {
   settingMap,
+  connectionMap,
   newBookmarkIdPrefix,
   settingCommonId
 } from './constants'
@@ -16,7 +17,13 @@ export default (arr, tab) => {
   if (tab === settingMap.history) {
     return arr[0] || {}
   } else if (tab === settingMap.bookmarks) {
-    return { id: newBookmarkIdPrefix + ':' + (Date.now()), title: '' }
+    return {
+      id: newBookmarkIdPrefix + ':' + (Date.now()),
+      title: '',
+      type: connectionMap.ssh,
+      enableSsh: true,
+      enableSftp: true
+    }
   } else if (tab === settingMap.setting) {
     return { id: settingCommonId, title: e('common') }
   } else if (tab === settingMap.terminalThemes) {
@@ -30,11 +37,6 @@ export default (arr, tab) => {
     return {
       id: '',
       name: e(settingMap.profiles)
-    }
-  } else if (tab === settingMap.widgets) {
-    return {
-      id: '',
-      name: e(settingMap.widgets)
     }
   } else if (tab === settingMap.workspaces) {
     return {

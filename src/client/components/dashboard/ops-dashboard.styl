@@ -1,0 +1,514 @@
+.ops-dashboard
+  position absolute
+  top 44px
+  left 0
+  right 0
+  bottom 0
+  z-index 11
+  overflow hidden
+  color var(--textPrimary)
+  background-image radial-gradient(circle at 28% -10%, rgba(77, 227, 208, .12), transparent 36%), linear-gradient(180deg, rgba(7, 10, 16, .86), rgba(5, 7, 12, .95)), var(--ops-dashboard-texture)
+  background-size auto, auto, cover
+  background-position center
+  text-align left
+  &::before
+    content ''
+    position absolute
+    inset 0
+    pointer-events none
+    opacity .18
+    background-image linear-gradient(rgba(124, 183, 255, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(77, 227, 208, .12) 1px, transparent 1px)
+    background-size 34px 34px
+  &::after
+    content ''
+    position absolute
+    inset 0
+    pointer-events none
+    background linear-gradient(180deg, rgba(7, 10, 16, .1), rgba(7, 10, 16, .92))
+
+.ops-dashboard-inner
+  position relative
+  z-index 1
+  height 100%
+  overflow auto
+  padding 20px
+  box-sizing border-box
+
+.ops-dashboard-head
+  position relative
+  min-height 148px
+  display grid
+  grid-template-columns minmax(280px, 1fr) auto minmax(260px, 420px)
+  gap 18px
+  align-items center
+  padding 22px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 18px
+  background linear-gradient(135deg, rgba(19, 26, 38, .94), rgba(8, 11, 18, .78))
+  box-shadow 0 24px 70px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .05)
+  overflow hidden
+
+.ops-dashboard-title-wrap
+  min-width 0
+  h1
+    margin 8px 0 0
+    color var(--textPrimary)
+    font-size 30px
+    line-height 38px
+    font-weight 760
+    letter-spacing 0
+  p
+    max-width 520px
+    margin 8px 0 0
+    color var(--textSecondary)
+    font-size 13px
+    line-height 21px
+
+.ops-dashboard-kicker
+  display inline-flex
+  align-items center
+  gap 8px
+  height 28px
+  padding 0 10px
+  border 1px solid rgba(77, 227, 208, .2)
+  border-radius 999px
+  color var(--accent)
+  background rgba(77, 227, 208, .08)
+  font-size 12px
+  font-weight 650
+
+.ops-dashboard-actions
+  position relative
+  z-index 2
+  display flex
+  gap 9px
+  flex-wrap wrap
+  justify-content flex-end
+  .ant-btn
+    height 34px
+    border-radius 999px
+    font-size 13px
+    font-weight 650
+
+.ops-dashboard-hero-img
+  justify-self end
+  width 420px
+  max-width 100%
+  height 126px
+  object-fit cover
+  border-radius 16px
+  opacity .86
+  filter saturate(1.08) contrast(1.04)
+  box-shadow 0 18px 45px rgba(0, 0, 0, .32)
+
+.ops-dashboard-stats
+  display grid
+  grid-template-columns repeat(4, minmax(130px, 1fr))
+  gap 12px
+  margin 14px 0
+
+.ops-dashboard-stat
+  display flex
+  align-items center
+  gap 11px
+  min-width 0
+  height 70px
+  padding 0 14px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 14px
+  background rgba(13, 17, 26, .74)
+  box-shadow inset 0 1px 0 rgba(255, 255, 255, .04)
+  &.warning
+    border-color rgba(244, 189, 98, .32)
+  &.ok
+    border-color rgba(61, 220, 151, .28)
+
+.ops-dashboard-stat-icon
+  display inline-flex
+  align-items center
+  justify-content center
+  width 38px
+  height 38px
+  flex 0 0 38px
+  border-radius 12px
+  color var(--accent)
+  background rgba(77, 227, 208, .09)
+  font-size 18px
+
+.ops-dashboard-stat-body
+  min-width 0
+  display flex
+  flex-direction column
+  b
+    color var(--textPrimary)
+    font-size 22px
+    line-height 27px
+  span
+    color var(--textSecondary)
+    font-size 12px
+    line-height 16px
+
+.ops-dashboard-grid
+  display grid
+  grid-template-columns minmax(300px, 1.1fr) minmax(300px, 1.1fr) minmax(280px, .92fr)
+  gap 12px
+  align-items start
+
+.ops-dashboard-section
+  min-width 0
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 16px
+  background rgba(13, 17, 26, .78)
+  box-shadow 0 16px 44px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .04)
+  overflow hidden
+  backdrop-filter blur(18px)
+  &.span-2
+    grid-column span 2
+
+.ops-dashboard-section-head
+  display flex
+  align-items center
+  justify-content space-between
+  gap 10px
+  min-height 46px
+  padding 0 14px
+  border-bottom 1px solid rgba(255, 255, 255, .07)
+  color var(--textPrimary)
+  font-size 13px
+  font-weight 720
+  > div
+    display flex
+    align-items center
+    gap 8px
+    min-width 0
+  .ant-btn
+    color var(--accent)
+
+.ops-dashboard-action-grid
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  gap 10px
+  padding 12px
+
+.ops-dashboard-action
+  min-width 0
+  min-height 64px
+  display flex
+  align-items center
+  gap 12px
+  padding 12px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 14px
+  color var(--textPrimary)
+  background rgba(255, 255, 255, .035)
+  cursor pointer
+  text-align left
+  transition background .16s ease, border-color .16s ease, transform .16s ease
+  > .anticon
+    flex 0 0 36px
+    width 36px
+    height 36px
+    display inline-flex
+    align-items center
+    justify-content center
+    border-radius 12px
+    color var(--accent)
+    background rgba(77, 227, 208, .1)
+    font-size 18px
+  span
+    min-width 0
+    display flex
+    flex-direction column
+  b
+    font-size 13px
+    line-height 19px
+  small
+    color var(--textSecondary)
+    font-size 11px
+    line-height 16px
+  &.primary
+    border-color rgba(77, 227, 208, .28)
+    background linear-gradient(135deg, rgba(77, 227, 208, .13), rgba(124, 183, 255, .06))
+  &:hover
+    transform translateY(-1px)
+    border-color rgba(77, 227, 208, .25)
+    background rgba(77, 227, 208, .08)
+
+.ops-dashboard-list
+  padding 10px
+
+.ops-dashboard-row
+  width 100%
+  height 44px
+  display flex
+  align-items center
+  gap 9px
+  margin 0 0 7px
+  padding 0 9px
+  border 1px solid transparent
+  border-radius 12px
+  color var(--textPrimary)
+  background transparent
+  text-align left
+  cursor pointer
+  transition background .16s ease, border-color .16s ease
+  &:hover
+    border-color rgba(77, 227, 208, .22)
+    background rgba(77, 227, 208, .07)
+  &:last-child
+    margin-bottom 0
+
+.ops-dashboard-dot
+  width 7px
+  height 7px
+  flex 0 0 7px
+  border-radius 50%
+  background rgba(180, 190, 205, .55)
+  &.health-ok,
+  &.health-success
+    background var(--success)
+    box-shadow 0 0 12px rgba(61, 220, 151, .65)
+  &.health-warning
+    background var(--warn)
+  &.health-error
+    background var(--error)
+
+.ops-dashboard-row-main
+  min-width 0
+  flex 1
+  display flex
+  flex-direction column
+
+.ops-dashboard-row-title
+  min-width 0
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+  color var(--textPrimary)
+  font-size 13px
+  line-height 18px
+
+.ops-dashboard-row-meta
+  min-width 0
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+  color var(--textSecondary)
+  font-size 11px
+  line-height 15px
+
+.ops-dashboard-row-type
+  flex 0 0 auto
+  padding 1px 6px
+  border 1px solid rgba(255, 255, 255, .1)
+  border-radius 999px
+  color var(--textSecondary)
+  font-size 10px
+  line-height 16px
+
+.ops-dashboard-transfer-list
+  padding 12px
+
+.ops-dashboard-transfer
+  margin 0 0 12px
+  &:last-child
+    margin-bottom 0
+  .ant-progress-line
+    margin-bottom 0
+
+.ops-dashboard-transfer-line
+  display flex
+  justify-content space-between
+  gap 8px
+  margin-bottom 5px
+  color var(--textPrimary)
+  font-size 12px
+  line-height 18px
+  span
+    min-width 0
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+  b
+    flex 0 0 auto
+    color var(--accent)
+    font-size 11px
+
+.ops-dashboard-command-grid
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  gap 8px
+  padding 12px
+
+.ops-dashboard-command
+  min-width 0
+  height 36px
+  display flex
+  align-items center
+  gap 8px
+  padding 0 10px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 11px
+  color var(--textPrimary)
+  background rgba(255, 255, 255, .035)
+  cursor pointer
+  span
+    min-width 0
+    overflow hidden
+    white-space nowrap
+    text-overflow ellipsis
+    font-size 12px
+  &:hover
+    border-color rgba(77, 227, 208, .24)
+    background rgba(77, 227, 208, .08)
+
+.ops-dashboard-security-list
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  gap 10px
+  padding 12px
+
+.ops-dashboard-security
+  display flex
+  gap 9px
+  align-items flex-start
+  min-height 56px
+  padding 10px
+  border-radius 12px
+  border 1px solid rgba(255, 255, 255, .07)
+  background rgba(255, 255, 255, .035)
+  color var(--textSecondary)
+  &.warning
+    color #ffd591
+    border-color rgba(244, 189, 98, .24)
+    background rgba(244, 189, 98, .08)
+  &.ok
+    color #8df0bd
+    border-color rgba(61, 220, 151, .2)
+    background rgba(61, 220, 151, .07)
+  span
+    min-width 0
+    display flex
+    flex-direction column
+  b
+    color inherit
+    font-size 12px
+    line-height 17px
+  small
+    color var(--textSecondary)
+    font-size 11px
+    line-height 16px
+
+.ops-dashboard-health
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  gap 10px
+  padding 12px
+
+.ops-dashboard-health-item
+  min-height 58px
+  display flex
+  flex-direction column
+  justify-content center
+  padding 0 12px
+  border 1px solid rgba(255, 255, 255, .08)
+  border-radius 13px
+  background rgba(255, 255, 255, .035)
+  span
+    color var(--textPrimary)
+    font-size 22px
+    line-height 26px
+    font-weight 760
+  small
+    color var(--textSecondary)
+    font-size 11px
+    line-height 16px
+  &.ok span
+    color var(--success)
+  &.warning span
+    color var(--warn)
+  &.error span
+    color var(--error)
+
+.ops-dashboard-security-img
+  display block
+  width calc(100% - 24px)
+  height 130px
+  margin 0 12px 12px
+  object-fit cover
+  border-radius 14px
+  opacity .76
+  border 1px solid rgba(255, 255, 255, .08)
+
+.ops-dashboard-today
+  padding 12px
+  .ops-dashboard-list
+    padding 10px 0 0
+
+.ops-dashboard-today-count
+  min-height 72px
+  display flex
+  align-items center
+  justify-content space-between
+  gap 12px
+  padding 0 14px
+  border 1px solid rgba(77, 227, 208, .18)
+  border-radius 14px
+  background linear-gradient(135deg, rgba(77, 227, 208, .12), rgba(124, 183, 255, .055))
+  b
+    color var(--accent)
+    font-size 32px
+    line-height 38px
+    font-weight 780
+  span
+    color var(--textSecondary)
+    font-size 12px
+
+.ops-dashboard-empty-block
+  min-height 116px
+  display flex
+  align-items center
+  justify-content center
+  gap 12px
+  padding 16px
+  color var(--textSecondary)
+  text-align left
+  img
+    width 76px
+    height 64px
+    object-fit contain
+    opacity .78
+  .ant-btn
+    margin-top 4px
+    padding-left 0
+    color var(--accent)
+
+.ops-dashboard-empty-title
+  color var(--textPrimary)
+  font-size 13px
+  line-height 20px
+
+@media (max-width: 1320px)
+  .ops-dashboard-grid
+    grid-template-columns repeat(2, minmax(280px, 1fr))
+  .ops-dashboard-section.span-2
+    grid-column span 1
+  .ops-dashboard-head
+    grid-template-columns minmax(260px, 1fr) auto
+  .ops-dashboard-hero-img
+    display none
+
+@media (max-width: 980px)
+  .ops-dashboard-inner
+    padding 12px
+  .ops-dashboard-head
+    grid-template-columns 1fr
+  .ops-dashboard-actions
+    justify-content flex-start
+  .ops-dashboard-stats
+    grid-template-columns repeat(2, minmax(120px, 1fr))
+  .ops-dashboard-grid
+    grid-template-columns 1fr
+  .ops-dashboard-action-grid
+  .ops-dashboard-security-list
+    grid-template-columns 1fr

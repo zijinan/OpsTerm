@@ -91,7 +91,7 @@ export function validateBookmarkData (data) {
   if (!data || typeof data !== 'object') {
     return {
       valid: false,
-      errors: ['Invalid data format']
+      errors: ['数据格式无效']
     }
   }
 
@@ -101,7 +101,7 @@ export function validateBookmarkData (data) {
 
   for (const field of required) {
     if (!data[field]) {
-      errors.push(`Missing required field: ${field}`)
+      errors.push(`缺少必填字段：${field}`)
     }
   }
 

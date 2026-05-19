@@ -1,4 +1,5 @@
 import classNames from 'classnames'
+import { Tooltip } from 'antd'
 
 export default function SideIcon (props) {
   const {
@@ -14,12 +15,16 @@ export default function SideIcon (props) {
   const cls = classNames(className, 'control-icon-wrap', {
     active
   })
-  return (
-    <div
-      className={cls}
-      title={title}
-    >
+  const node = (
+    <div className={cls}>
       {children}
     </div>
   )
+  return title
+    ? (
+      <Tooltip title={title} placement='right' mouseEnterDelay={0.25}>
+        {node}
+      </Tooltip>
+      )
+    : node
 }

@@ -8,6 +8,86 @@ import {
 } from './constants'
 import dayjs from 'dayjs'
 
+const blockedUpdateHosts = new Set([
+  'electerm.html5beta.com',
+  'electerm-mirror.html5beta.com'
+])
+
+function isTrustedUpdateUrl (url) {
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch (err) {
+    return false
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    return false
+  }
+  const host = parsed.hostname.toLowerCase()
+  const pathname = parsed.pathname.toLowerCase()
+  if (blockedUpdateHosts.has(host)) {
+    return false
+  }
+  if (
+    (host === 'github.com' || host === 'gitee.com' || host === 'raw.githubusercontent.com') &&
+    (
+      pathname.includes('/electerm/electerm') ||
+      pathname.includes('/github-zxdong262/electerm')
+    )
+  ) {
+    return false
+  }
+  return true
+}
+
+function getTrustedBaseUrls () {
+  return baseUpdateCheckUrls
+    .filter(Boolean)
+    .filter(isTrustedUpdateUrl)
+    .map(url => url.replace(/\/$/, ''))
+}
+
+function normalizeReleaseManifest (res) {
+  if (!res || typeof res !== 'object') {
+    return null
+  }
+  const {
+    version,
+    published_at: publishedAt,
+    body,
+    assets
+  } = res
+  if (
+    typeof version !== 'string' ||
+    typeof publishedAt !== 'string' ||
+    !Array.isArray(assets) ||
+    !assets.length
+  ) {
+    return null
+  }
+  const validAssets = assets.filter((asset) => {
+    return typeof asset?.name === 'string' &&
+      typeof asset.platform === 'string' &&
+      typeof asset.arch === 'string' &&
+      typeof asset.url === 'string' &&
+      typeof asset.sha256 === 'string' &&
+      /^[a-f0-9]{64}$/i.test(asset.sha256) &&
+      typeof asset.signature === 'string' &&
+      isTrustedUpdateUrl(asset.url)
+  })
+  if (!validAssets.length) {
+    return null
+  }
+  return {
+    tag_name: version.startsWith('v') ? version : `v${version}`,
+    release: {
+      body: typeof body === 'string' ? body : '',
+      published_at: publishedAt,
+      assets: validAssets
+    }
+  }
+}
+
 async function fetchData (url, options) {
   const data = {
     action: 'fetch',
@@ -36,50 +116,39 @@ function getInfo (url) {
     })
 }
 
-export async function getLatestReleaseVersion (n) {
-  let q = ''
-  if (n) {
-    const { store } = window
-    const info = {
-      load_time: store.loadTime,
-      bookmark_count: store.bookmarks.length,
-      lang: store.config.language,
-      sync_with_github: !!store.config.syncSetting?.githubGistId,
-      sync_with_gitee: !!store.config.syncSetting?.giteeGistId,
-      version: packInfo.version,
-      installSrc: store.installSrc,
-      n: Date.now()
+export async function getLatestReleaseVersion () {
+  const updateInfoFile = packInfo.updateInfoFile || 'data/opsterm-release.json'
+  let manifest
+  for (const baseUrl of getTrustedBaseUrls()) {
+    const url = `${baseUrl}/${updateInfoFile}`
+    const res = await getInfo(url)
+    manifest = normalizeReleaseManifest(res)
+    if (manifest) {
+      break
     }
-    q = Object.keys(info).reduce((p, k, i) => {
-      const pre = i ? '&' : '?'
-      return p + pre + k + '=' + encodeURIComponent(info[k])
-    }, '')
   }
-
-  let url = `${baseUpdateCheckUrls[0]}/version.html${q}`
-  let tagName = await getInfo(url)
-  if (!tagName) {
-    url = `${baseUpdateCheckUrls[1]}/version.html${q}`
-    tagName = await getInfo(url)
-  }
-  if (tagName) {
+  if (manifest) {
     return {
-      tag_name: tagName
+      tag_name: manifest.tag_name
     }
   }
 }
 
 export async function getLatestReleaseInfo () {
-  let url = `${baseUpdateCheckUrls[0]}/data/electerm-github-release.json`
-  let res = await getInfo(url)
-  if (!res?.release?.body) {
-    url = `${baseUpdateCheckUrls[1]}/data/electerm-github-release.json`
-    res = await getInfo(url)
+  const updateInfoFile = packInfo.updateInfoFile || 'data/opsterm-release.json'
+  let manifest
+  for (const baseUrl of getTrustedBaseUrls()) {
+    const url = `${baseUrl}/${updateInfoFile}`
+    const res = await getInfo(url)
+    manifest = normalizeReleaseManifest(res)
+    if (manifest?.release) {
+      break
+    }
   }
-  return res && res.release
+  return manifest && manifest.release
     ? {
-        body: res.release.body,
-        date: dayjs(res.release.published_at).format('YYYY-MM-DD')
+        body: manifest.release.body,
+        date: dayjs(manifest.release.published_at).format('YYYY-MM-DD')
       }
     : undefined
 }

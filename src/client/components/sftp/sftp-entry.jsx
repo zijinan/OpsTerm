@@ -34,9 +34,14 @@ import * as owner from './owner-list'
 import AddressBar from './address-bar'
 import getProxy from '../../common/get-proxy'
 import { createTerm } from '../terminal/terminal-apis'
+import sftpDanger from './sftp-danger'
 import './sftp.styl'
 
 const e = window.translate
+const {
+  buildSftpDeleteRisk,
+  isEmptyPathInput
+} = sftpDanger
 
 export default class Sftp extends Component {
   constructor (props) {
@@ -421,13 +426,35 @@ export default class Sftp extends Component {
       ? sftp.rmdir
       : sftp.rm
     const p = resolve(path, name)
+    const risk = buildSftpDeleteRisk([{
+      ...file,
+      type: typeMap.remote
+    }])
+    if (risk.blocked) {
+      return window.store.onError(
+        new Error(`SFTP 删除已阻止，不安全路径：${risk.blockedPaths.join(', ')}`)
+      )
+    }
     await func(p).catch(window.store.onError)
   }
 
   confirmDelete = (files) => {
     return new Promise((resolve) => {
+      const risk = buildSftpDeleteRisk(files)
+      if (risk.hasRemoteFiles && risk.blocked) {
+        Modal.confirm({
+          title: 'SFTP 删除已阻止',
+          content: this.renderSftpDeleteRiskContent(risk),
+          okText: e('ok'),
+          cancelText: e('cancel'),
+          onOk: () => resolve(false),
+          onCancel: () => resolve(false)
+        })
+        return
+      }
       Modal.confirm({
-        title: this.renderDelConfirmTitle(files),
+        title: this.renderSftpDeleteTitle(files, risk),
+        content: this.renderSftpDeleteRiskContent(risk),
         okText: e('ok'),
         cancelText: e('cancel'),
         onOk: () => resolve(true),
@@ -482,6 +509,96 @@ export default class Sftp extends Component {
             : ''
         }
         (<b className='mg1x'>{files.length}</b>)
+      </div>
+    )
+  }
+
+  renderSftpDeleteTitle (files, risk) {
+    if (!risk?.requiresExtraConfirm) {
+      return this.renderDelConfirmTitle(files)
+    }
+    return (
+      <div className='wordbreak'>
+        <div>高危 SFTP 删除确认</div>
+        <div className='font12 opacity-7'>
+          {this.renderDelConfirmTitle(files, true)}
+        </div>
+      </div>
+    )
+  }
+
+  renderPathList (paths) {
+    if (!paths?.length) {
+      return null
+    }
+    return (
+      <ul className='pd1x mg1y'>
+        {
+          paths.slice(0, 8).map(path => (
+            <li key={path}>
+              <code>{path}</code>
+            </li>
+          ))
+        }
+        {
+          paths.length > 8
+            ? <li>...以及另外 {paths.length - 8} 项</li>
+            : null
+        }
+      </ul>
+    )
+  }
+
+  renderSftpDeleteRiskContent (risk) {
+    if (!risk?.risky) {
+      return null
+    }
+    const {
+      blocked,
+      protectedPaths,
+      recursivePaths,
+      blockedPaths,
+      paths
+    } = risk
+    return (
+      <div className='wordbreak'>
+        <div className='mg1b'>
+          Review the remote target before continuing. This action can remove data from the server.
+        </div>
+        {
+          blocked
+            ? (
+              <div className='mg1b'>
+                Empty or root delete targets are blocked and will not run.
+                {this.renderPathList(blockedPaths)}
+              </div>
+              )
+            : null
+        }
+        {
+          protectedPaths.length
+            ? (
+              <div className='mg1b'>
+                Protected system directory target:
+                {this.renderPathList(protectedPaths)}
+              </div>
+              )
+            : null
+        }
+        {
+          recursivePaths.length
+            ? (
+              <div className='mg1b'>
+                Recursive directory delete target:
+                {this.renderPathList(recursivePaths)}
+              </div>
+              )
+            : null
+        }
+        <div>
+          All selected remote targets:
+          {this.renderPathList(paths)}
+        </div>
       </div>
     )
   }
@@ -996,9 +1113,17 @@ export default class Sftp extends Component {
     const nt = n + 'Temp'
     const oldPath = this.state[type + 'Path']
     const np = await this.parsePath(type, this.state[nt])
+    if (type === typeMap.remote && isEmptyPathInput(np)) {
+      this.setState({
+        [nt]: oldPath
+      })
+      return notification.warning({
+        message: '远程路径不能为空'
+      })
+    }
     if (!isValidPath(np)) {
       return notification.warning({
-        message: 'path not valid'
+        message: '路径无效'
       })
     }
     this.setState({

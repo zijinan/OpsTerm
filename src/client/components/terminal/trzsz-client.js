@@ -120,8 +120,8 @@ export class TrzszClient extends TransferClientBase {
     // Ask user to select files or directories
     const files = await this.openFileSelect({
       directory,
-      title: directory ? 'Choose directories to send' : 'Choose some files to send',
-      message: directory ? 'Choose directories to send' : 'Choose some files to send'
+      title: directory ? '选择要发送的文件夹' : '选择要发送的文件',
+      message: directory ? '选择要发送的文件夹' : '选择要发送的文件'
     })
 
     if (files && files.length > 0) {

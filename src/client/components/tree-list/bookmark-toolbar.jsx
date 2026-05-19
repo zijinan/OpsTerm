@@ -8,13 +8,14 @@ import {
   EditOutlined
 } from '@ant-design/icons'
 import { Button, Space, Dropdown, Flex } from 'antd'
-import copy from 'json-deep-copy'
 import time from '../../common/time'
 import download from '../../common/download'
 import Upload from '../common/upload'
 import { beforeBookmarkUpload } from './bookmark-upload'
+import hostTreeView from '../../common/host-tree-view'
 
 const e = window.translate
+const { buildSafeBookmarkExport } = hostTreeView
 
 export default function BookmarkToolbar (props) {
   const {
@@ -28,10 +29,11 @@ export default function BookmarkToolbar (props) {
   const beforeUpload = beforeBookmarkUpload
 
   const handleDownload = () => {
-    const txt = JSON.stringify({
-      bookmarkGroups: copy(bookmarkGroups || []),
-      bookmarks: copy(bookmarks || [])
-    }, null, 2)
+    const txt = JSON.stringify(
+      buildSafeBookmarkExport(bookmarks, bookmarkGroups),
+      null,
+      2
+    )
     const stamp = time(undefined, 'YYYY-MM-DD-HH-mm-ss')
     download('bookmarks-' + stamp + '.json', txt)
   }

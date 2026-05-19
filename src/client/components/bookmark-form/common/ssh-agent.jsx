@@ -24,9 +24,9 @@ export default function SshAgent () {
           name='sshAgent'
           noStyle
         >
-          <Input placeholder={e('SSH Agent Path')} />
+          <Input placeholder='SSH Agent 路径' />
         </FormItem>
-        <HelpIcon link='https://github.com/electerm/electerm/wiki/ssh-agent' />
+        <HelpIcon link='https://example.invalid/opsterm/docs/ssh-agent' />
       </Space>
     </FormItem>
   )

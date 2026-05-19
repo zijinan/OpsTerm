@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Button, Tooltip, Tag, Space } from 'antd'
 import message from '../common/message'
 import { CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { productIdentity } from '../../common/constants'
 
 const e = window.translate
 
@@ -27,13 +28,13 @@ export default function DeepLinkControl () {
     try {
       const result = await window.pre.runGlobalAsync('registerDeepLink', true)
       if (result.registered) {
-        message.success('Protocol handlers registered successfully')
+        message.success('协议处理器注册成功')
         await checkRegistrationStatus()
       } else {
-        message.warning(e('deepLinkSkipped') || 'Registration skipped: ' + result.reason)
+        message.warning(e('deepLinkSkipped') || '已跳过注册：' + result.reason)
       }
     } catch (error) {
-      message.error('Failed to register protocol handlers')
+      message.error('协议处理器注册失败')
       console.error('Registration error:', error)
     } finally {
       setLoading(false)
@@ -44,10 +45,10 @@ export default function DeepLinkControl () {
     setLoading(true)
     try {
       await window.pre.runGlobalAsync('unregisterDeepLink')
-      message.success('Protocol handlers unregistered successfully')
+      message.success('协议处理器注销成功')
       await checkRegistrationStatus()
     } catch (error) {
-      message.error('Failed to unregister protocol handlers')
+      message.error('协议处理器注销失败')
       console.error('Unregistration error:', error)
     } finally {
       setLoading(false)
@@ -65,8 +66,8 @@ export default function DeepLinkControl () {
   }
 
   const renderTooltipContent = () => {
-    const protocols = ['ssh', 'telnet', 'rdp', 'vnc', 'serial', 'spice', 'electerm', 'ftp']
-    const tip = `Register electerm to handle protocol URLs (${protocols.join('://, ')})`
+    const protocols = ['ssh', 'telnet', 'rdp', 'vnc', 'serial', 'spice', productIdentity.protocolScheme, 'ftp']
+    const tip = `注册 ${productIdentity.productName} 用于处理协议 URL（${protocols.join('://, ')}）`
 
     return (
       <div>
@@ -77,7 +78,7 @@ export default function DeepLinkControl () {
         {registrationStatus && (
           <>
             <div className='pd1b'>
-              Protocol Status
+              协议状态
             </div>
             <div className='pd1b'>
               <Space size='small' wrap>

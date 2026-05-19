@@ -1,18 +1,20 @@
 /**
- * Deep link support for electerm
+ * Deep link support for the desktop app
  * Handles protocol URLs like ssh://, telnet://, rdp://, vnc://, etc.
  */
 
 const { app } = require('electron')
 const log = require('../common/log')
 const {
-  isMac
+  isMac,
+  productIdentity
 } = require('../common/runtime-constants')
 const globalState = require('./glob-state')
 const { parseQuickConnect, SUPPORTED_PROTOCOLS } = require('../common/parse-quick-connect')
+const PROTOCOL_URL_RE = new RegExp(`^(${SUPPORTED_PROTOCOLS.join('|')}):\\/\\/`, 'i')
 /**
- * Register electerm as a handler for supported protocols
- * Note: This makes electerm available as a handler but doesn't force it as default.
+ * Register the app as a handler for supported protocols.
+ * Note: This makes the app available as a handler but doesn't force it as default.
  * Users can still choose their preferred app in system settings.
  *
  * @param {boolean} force - If true, register even if not packaged (for testing)
@@ -71,7 +73,7 @@ function checkProtocolRegistration () {
 }
 
 /**
- * Unregister electerm as handler for protocols
+ * Unregister the app as handler for protocols
  * @param {Array<string>} protocols - Optional array of specific protocols to unregister
  * @returns {object} - Status of unregistration
  */
@@ -151,7 +153,7 @@ function setupDeepLinkHandlers () {
 
     // Look for protocol URLs in command line arguments
     const protocolUrl = commandLine.find(arg =>
-      /^(ssh|telnet|rdp|vnc|serial|spice|ftp|electerm):\/\//i.test(arg)
+      PROTOCOL_URL_RE.test(arg)
     )
 
     if (protocolUrl) {
@@ -161,10 +163,10 @@ function setupDeepLinkHandlers () {
 
   // Handle protocol URLs passed as command line arguments at startup (all platforms)
   // Note: macOS also fires 'open-url' event when using `open` command or clicking links,
-  // but when running `electerm ssh://...` directly in terminal, it comes through argv
+  // but when running the CLI with ssh://... directly in terminal, it comes through argv
   if (process.argv.length >= 2) {
     const protocolUrl = process.argv.find(arg =>
-      /^(ssh|telnet|rdp|vnc|serial|spice|ftp|electerm):\/\//i.test(arg)
+      PROTOCOL_URL_RE.test(arg)
     )
 
     if (protocolUrl) {
@@ -176,6 +178,7 @@ function setupDeepLinkHandlers () {
 }
 
 module.exports = {
+  productProtocolScheme: productIdentity.protocolScheme,
   registerDeepLink,
   unregisterDeepLink,
   checkProtocolRegistration,

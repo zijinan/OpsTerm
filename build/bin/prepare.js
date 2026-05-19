@@ -6,7 +6,7 @@ const pack = require('../../package.json')
 const os = require('os')
 const { resolve } = require('path')
 const { version } = pack
-const { mkdir, rm, exec, echo, cp } = require('shelljs')
+const { mkdir, rm, exec, echo, cp, which } = require('shelljs')
 const dir = 'dist/v' + version
 const cwd = process.cwd()
 
@@ -99,12 +99,18 @@ rm('-rf', 'work/app/node_modules/node-pty/lib/*.test.js.map')
 rm('-rf', 'work/app/node_modules/node-pty/lib/testUtils.test.js')
 rm('-rf', 'work/app/node_modules/node-pty/lib/testUtils.test.js.map')
 
-// yarn auto clean
-cp('-r', 'build/bin/.yarnclean', 'work/app/')
-exec(`cd work/app && yarn generate-lock-entry > yarn.lock && yarn autoclean --force && cd ${cwd}`)
-rm('-rf', 'work/app/.yarnclean')
+if (which('yarn')) {
+  cp('-r', 'build/bin/.yarnclean', 'work/app/')
+  const cleanResult = exec(`cd work/app && yarn generate-lock-entry > yarn.lock && yarn autoclean --force && cd ${cwd}`)
+  if (cleanResult.code !== 0) {
+    throw new Error('yarn autoclean failed')
+  }
+  rm('-rf', 'work/app/.yarnclean')
+  rm('-rf', 'work/app/yarn.lock')
+} else {
+  echo('skip yarn autoclean: yarn is not installed')
+}
 rm('-rf', 'work/app/package-lock.json')
-rm('-rf', 'work/app/yarn.lock')
 require('./clean-empty-folders').main()
 
 const endTime = +new Date()

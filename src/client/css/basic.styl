@@ -3,12 +3,12 @@
 
 body
   overflow hidden
-  background var(--main)
+  background var(--background)
   font-size 12px
   line-height 1.5715
   font-family -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'
   font-variant: tabular-nums
-  color var(--text)
+  color var(--textPrimary)
 
 ::-webkit-scrollbar
   background transparent
@@ -22,8 +22,9 @@ body
   -webkit-box-shadow none
 
 ::-webkit-scrollbar-thumb
-  background-color var(--primary)
+  background-color rgba(77, 227, 208, .42)
   outline none
+  border-radius 999px
 
 ::-webkit-scrollbar-corner
   background-color transparent
@@ -41,3 +42,120 @@ a
 
 .cap
   text-transform capitalize
+
+.ant-popover
+.ant-dropdown
+  -webkit-app-region no-drag
+
+.ant-popover .ant-popover-inner
+  border 1px solid rgba(255, 255, 255, .09)
+  border-radius 16px
+  background rgba(13, 17, 26, .94)
+  box-shadow 0 24px 60px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .05)
+  backdrop-filter blur(22px)
+
+.ant-popover .ant-popover-title
+  color var(--textPrimary)
+  border-bottom 1px solid rgba(255, 255, 255, .07)
+
+.ant-popover .ant-popover-inner-content
+  color var(--textPrimary)
+
+.ant-popover .ant-popover-arrow
+  display none
+
+.ant-dropdown .ant-dropdown-menu
+  min-width 208px
+  padding 7px
+  border 1px solid rgba(255, 255, 255, .1)
+  border-radius 16px
+  background rgba(12, 16, 24, .92)
+  box-shadow 0 26px 70px rgba(0, 0, 0, .46), 0 0 0 1px rgba(77, 227, 208, .04), inset 0 1px 0 rgba(255, 255, 255, .05)
+  backdrop-filter blur(24px)
+  overflow hidden
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item
+  min-height 34px
+  padding 0 10px !important
+  border-radius 11px
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease
+  &:hover
+    color var(--textPrimary)
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    box-shadow inset 0 0 0 1px rgba(77, 227, 208, .08)
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-title
+  min-height 34px
+  padding 0 10px !important
+  border-radius 11px
+  color var(--textSecondary)
+  transition background .16s ease, color .16s ease, box-shadow .16s ease
+  &:hover
+    color var(--textPrimary)
+    background linear-gradient(135deg, rgba(77, 227, 208, .11), rgba(124, 183, 255, .055))
+    box-shadow inset 0 0 0 1px rgba(77, 227, 208, .08)
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-title
+  display flex
+  align-items center
+  gap 8px
+  .anticon
+    color currentColor
+    font-size 14px
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-title-content
+  flex 1
+  min-width 0
+  overflow hidden
+  white-space nowrap
+  text-overflow ellipsis
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-extra
+  flex 0 0 auto
+  margin-left 24px
+  color rgba(180, 190, 205, .72)
+  font-size 11px
+  font-variant-numeric tabular-nums
+  text-align right
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-disabled
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-disabled .ant-dropdown-menu-submenu-title
+  color var(--text-disabled) !important
+  &:hover
+    background transparent
+    box-shadow none
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-danger
+  color var(--danger)
+  &:hover
+    color #ffb4b4
+    background rgba(255, 92, 92, .1)
+    box-shadow inset 0 0 0 1px rgba(255, 92, 92, .1)
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-selected .ant-dropdown-menu-submenu-title
+  color var(--textPrimary)
+  background rgba(77, 227, 208, .12)
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-divider
+  margin 7px 4px
+  background rgba(255, 255, 255, .065)
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-arrow
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-expand-icon
+  color rgba(180, 190, 205, .72)
+
+.ant-dropdown .ant-dropdown-menu-submenu-popup .ant-dropdown-menu
+  border-radius 16px
+  background rgba(12, 16, 24, .94)
+  box-shadow 0 24px 64px rgba(0, 0, 0, .44), 0 0 0 1px rgba(77, 227, 208, .04)
+  backdrop-filter blur(22px)
+
+.ant-btn
+  box-shadow none
+
+.ant-input
+.ant-select-selector
+  border-color var(--borderSubtle) !important

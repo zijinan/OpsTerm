@@ -7,6 +7,7 @@ import { isString } from 'lodash-es'
 import getInitItem from '../common/init-setting-item'
 import {
   settingMap,
+  connectionMap,
   maxZoom,
   minZoom
 } from '../common/constants'
@@ -57,18 +58,13 @@ export default Store => {
     store.storeAssign({
       settingTab: settingMap.bookmarks
     })
-    store.setSettingItem(getInitItem([], settingMap.bookmarks))
+    store.setSettingItem({
+      ...getInitItem([], settingMap.bookmarks),
+      type: connectionMap.ssh,
+      enableSsh: true,
+      enableSftp: true
+    })
     store.openSettingModal()
-  }
-
-  Store.prototype.onNewSshAI = function () {
-    const { store } = window
-    if (store.aiConfigMissing()) {
-      store.toggleAIConfig()
-      return
-    }
-    window.et.openBookmarkWithAIMode = true
-    store.onNewSsh()
   }
 
   Store.prototype.confirmExit = function (type) {

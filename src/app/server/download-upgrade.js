@@ -7,6 +7,13 @@ const { resolve } = require('path')
 const _ = require('../lib/lodash.js')
 const rp = require('axios')
 const { packInfo, tempDir } = require('../common/runtime-constants')
+const {
+  assertTrustedUpdateUrl,
+  normalizeTrustedBaseUrls,
+  normalizeUpdateManifest,
+  selectUpdateAsset,
+  verifyDownloadedAsset
+} = require('../common/update-security')
 const installSrc = require('../lib/install-src')
 const { fsExport } = require('../lib/fs')
 const { createProxyAgent } = require('../lib/proxy-agent')
@@ -17,22 +24,17 @@ const globalState = require('./global-state')
 rp.defaults.proxy = false
 
 function getUrl (url, mirror) {
-  if (mirror === 'gh-proxy') {
-    return `https://electerm-mirror.html5beta.com/${url}`
-  } if (mirror === 'sourceforge') {
-    const arr = url.split('/')
-    const len = arr.length
-    return `https://master.dl.sourceforge.net/project/electerm.mirror/${arr[len - 2]}/${arr[len - 1]}?viasf=1`
-  } else if (mirror === 'r2') {
-    return `https://electerm-store.html5beta.com/r/${url.split('/').pop()}`
-  } else {
-    return url
+  const mirrorBaseUrl = packInfo.updateMirrors?.[mirror]
+  if (mirrorBaseUrl) {
+    const mirrorUrl = `${mirrorBaseUrl.replace(/\/$/, '')}/${url.split('/').pop()}`
+    assertTrustedUpdateUrl(mirrorUrl, 'update mirror URL')
+    return mirrorUrl
   }
+  assertTrustedUpdateUrl(url, 'update download URL')
+  return url
 }
 
-function getReleaseInfo (
-  filter, releaseInfoUrl, agent
-) {
+function getReleaseInfo (releaseInfoUrl, agent) {
   const conf = {
     url: releaseInfoUrl,
     timeout: 15000
@@ -42,10 +44,7 @@ function getReleaseInfo (
   }
   return rp(conf)
     .then((res) => {
-      return res.data
-        .release
-        .assets
-        .filter(filter)[0]
+      return normalizeUpdateManifest(res.data)
     })
 }
 
@@ -62,44 +61,43 @@ class Upgrade {
       mirror
     } = this.options
     const agent = createProxyAgent(proxy)
-    const releaseInfoUrl = `${packInfo.homepage}/data/electerm-github-release.json?_=${+new Date()}`
-    const filter = r => {
-      return r.name.endsWith(installSrc)
+    const updateBaseUrls = normalizeTrustedBaseUrls(packInfo.updateCheckBaseUrls)
+    const updateBaseUrl = updateBaseUrls[0]
+    if (!updateBaseUrl) {
+      return this.onError(new Error('Update channel is not configured'), id, ws)
     }
-    // if (isWin) {
-    //   filter = r => /electerm-\d+\.\d+\.\d+-win-x64\.tar\.gz/.test(r.name)
-    // } else if (isArm) {
-    //   filter = r => {
-    //     return /arm64\.dmg$/.test(r.name)
-    //   }
-    // } else if (isMac) {
-    //   filter = r => {
-    //     return /mac\.dmg$/.test(r.name)
-    //   }
-    // }
-    const releaseInfo = await getReleaseInfo(filter, releaseInfoUrl, agent)
-      .catch(this.onError)
-    if (!releaseInfo) {
+    const updateInfoFile = packInfo.updateInfoFile || 'data/opsterm-release.json'
+    const releaseInfoUrl = `${updateBaseUrl}/${updateInfoFile}?_=${+new Date()}`
+    const manifest = await getReleaseInfo(releaseInfoUrl, agent)
+      .catch(err => this.onError(err, id, ws))
+    const releaseInfo = manifest
+      ? selectUpdateAsset(manifest, { installSrc })
+      : null
+    if (!manifest || !releaseInfo) {
+      if (manifest && !releaseInfo) {
+        this.onError(new Error('No update asset matches this platform'), id, ws)
+      }
       return
     }
     const localPath = resolve(tempDir, releaseInfo.name)
     const remotePath = getUrl(releaseInfo.browser_download_url, mirror)
     await rmrf(localPath).catch(log.error)
-    const { size } = releaseInfo
     this.id = id
     this.localPath = localPath
-    const readSteam = await rp({
+    this.releaseInfo = releaseInfo
+    const downloadRes = await rp({
       url: remotePath,
       httpsAgent: agent,
       responseType: 'stream'
     })
-      .then(r => r.data)
       .catch(err => {
         this.onError(err, id, ws)
       })
+    const readSteam = downloadRes?.data
     if (!readSteam) {
       return
     }
+    const size = releaseInfo.size || Number(downloadRes.headers?.['content-length']) || 1
     const writeSteam = fs.createWriteStream(localPath)
 
     let count = 0
@@ -148,6 +146,16 @@ class Upgrade {
 
   onEnd (id, ws) {
     if (!this.onDestroy) {
+      try {
+        verifyDownloadedAsset(
+          this.localPath,
+          this.releaseInfo,
+          packInfo.updateSignaturePublicKeys
+        )
+      } catch (err) {
+        rmrf(this.localPath).catch(log.error)
+        return this.onError(err, id, ws)
+      }
       openFile(this.localPath)
       process.send({
         showFileInFolder: this.localPath
@@ -160,6 +168,10 @@ class Upgrade {
   }
 
   onError (err, id, ws) {
+    if (!ws) {
+      log.error(err)
+      return
+    }
     ws.s({
       wid: 'upgrade:err:' + id,
       error: {

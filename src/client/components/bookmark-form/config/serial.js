@@ -35,11 +35,11 @@ const serialConfig = {
       fields: [
         commonFields.category,
         commonFields.colorTitle,
-        { type: 'serialPathSelector', name: 'path', label: 'path', rules: [{ required: true, message: 'path required' }] },
+        { type: 'serialPathSelector', name: 'path', label: '串口路径', rules: [{ required: true, message: '请选择串口路径' }] },
         {
           type: 'autocomplete',
           name: 'baudRate',
-          label: 'baudRate',
+          label: '波特率',
           options: commonBaudRates.map(d => ({ value: d.toString(), label: d.toString() })),
           normalize: (value) => {
             if (value === '' || value == null) {
@@ -49,10 +49,10 @@ const serialConfig = {
             return isNaN(numValue) ? undefined : numValue
           }
         },
-        { type: 'select', name: 'dataBits', label: 'dataBits', options: commonDataBits.map(d => ({ value: d, label: d })) },
-        { type: 'select', name: 'stopBits', label: 'stopBits', options: commonStopBits.map(d => ({ value: d, label: d })) },
-        { type: 'select', name: 'parity', label: 'parity', options: commonParities.map(d => ({ value: d, label: d })) },
-        { type: 'switch', name: 'lock', label: 'lock', valuePropName: 'checked' },
+        { type: 'select', name: 'dataBits', label: '数据位', options: commonDataBits.map(d => ({ value: d, label: d })) },
+        { type: 'select', name: 'stopBits', label: '停止位', options: commonStopBits.map(d => ({ value: d, label: d })) },
+        { type: 'select', name: 'parity', label: '校验位', options: commonParities.map(d => ({ value: d, label: d })) },
+        { type: 'switch', name: 'lock', label: '锁定串口', valuePropName: 'checked' },
         { type: 'switch', name: 'rtscts', label: 'rtscts', valuePropName: 'checked' },
         { type: 'switch', name: 'xon', label: 'xon', valuePropName: 'checked' },
         { type: 'switch', name: 'xoff', label: 'xoff', valuePropName: 'checked' },

@@ -32,12 +32,16 @@ import StartSession from './start-session-select'
 import HelpIcon from '../common/help-icon'
 import delay from '../../common/wait.js'
 import isColorDark from '../../common/is-color-dark'
+import { defaultTheme } from '../../common/theme-defaults'
 import DeepLinkControl from './deep-link-control'
 import HotkeySetting from './hotkey'
 import './setting.styl'
 
 const { Option } = Select
 const e = window.translate
+const toggleText = {
+  enableHostHealthStatus: '主机健康标签'
+}
 
 export default class SettingCommon extends Component {
   state = {
@@ -84,7 +88,7 @@ export default class SettingCommon extends Component {
       }, () => {
         this.submitting = false
       })
-      message.success('OK')
+      message.success('成功')
     } else {
       this.setState({
         submittingPass: false
@@ -190,12 +194,13 @@ export default class SettingCommon extends Component {
 
   renderToggle = (name, extra = null) => {
     const checked = !!this.props.config[name]
+    const label = toggleText[name] || e(name)
     return (
       <div className='pd2b' key={'rt' + name}>
         <Switch
           checked={checked}
-          checkedChildren={e(name)}
-          unCheckedChildren={e(name)}
+          checkedChildren={label}
+          unCheckedChildren={label}
           onChange={v => this.onChangeValue(v, name)}
         />
         {isNumber(extra) ? null : extra}
@@ -521,6 +526,9 @@ export default class SettingCommon extends Component {
                   const { main, text } = uiThemeConfig
                   const isDark = isColorDark(main)
                   const txt = isDark ? <MoonOutlined /> : <SunOutlined />
+                  const title = id === defaultTheme().id
+                    ? e(id)
+                    : name
                   const tag = (
                     <Tag
                       color={main}
@@ -537,7 +545,7 @@ export default class SettingCommon extends Component {
                   )
                   return (
                     <Option key={id} value={id}>
-                      {tag} {name}
+                      {tag} {title}
                     </Option>
                   )
                 })
@@ -552,6 +560,9 @@ export default class SettingCommon extends Component {
             value={customCss}
             rows={3}
           />
+          <div className='setting-risk-note'>
+            自定义 CSS 会直接注入界面。请勿粘贴远程 @import、url() 或不可信样式代码。
+          </div>
         </div>
 
         <div className='pd2b'>
@@ -596,6 +607,7 @@ export default class SettingCommon extends Component {
             'initDefaultTabOnStart',
             'disableConnectionHistory',
             'disableTransferHistory',
+            'enableHostHealthStatus',
             'checkUpdateOnStart',
             'useSystemTitleBar',
             'confirmBeforeExit',

@@ -34,7 +34,6 @@ import { shortcutExtend, shortcutDescExtend } from '../shortcuts/shortcut-handle
 import { KeywordHighlighterAddon } from './highlight-addon.js'
 import { getFilePath, isUnsafeFilename } from '../../common/file-drop-utils.js'
 import { CommandTrackerAddon } from './command-tracker-addon.js'
-import AIIcon from '../icons/ai-icon.jsx'
 import {
   getShellIntegrationCommand,
   detectRemoteShell,
@@ -343,7 +342,7 @@ class Term extends Component {
   warnSftpFollowUnsupported = () => {
     message.warning(
       <span>
-        Fish shell/windows shell is not supported for SFTP follow SSH path feature. See: <ExternalLink to='https://github.com/electerm/electerm/wiki/Warning-about-sftp-follow-ssh-path-function'>wiki</ExternalLink>
+        Fish shell / Windows shell 暂不支持 SFTP 跟随 SSH 路径功能。参考：<ExternalLink to='https://example.invalid/opsterm/docs/sftp-follow-ssh-path'>OpsTerm 文档</ExternalLink>
       </span>
       , 7)
   }
@@ -379,17 +378,19 @@ class Term extends Component {
     }
   }
 
-  cd = (p) => {
+  cd = async (p) => {
     if (isUnsafeFilename(p)) {
-      return message.error('File name contains unsafe characters')
+      return message.error('文件名包含不安全字符')
     }
-    this.runQuickCommand(`cd "${p}"`)
+    await window.store.runQuickCommand(`cd "${p}"`, false, [this.props.tab.id], {
+      source: 'sftp-path-follow'
+    })
   }
 
   onDrop = e => {
     const dt = e.dataTransfer
     const fromFile = dt.getData('fromFile')
-    const notSafeMsg = 'File name contains unsafe characters'
+    const notSafeMsg = '文件名包含不安全字符'
     const isSshTerminal = this.props.tab.type === connectionMap.ssh
 
     if (fromFile) {
@@ -445,7 +446,7 @@ class Term extends Component {
     })
   }
 
-  handleDropFileAction = (action) => {
+  handleDropFileAction = async (action) => {
     const { droppedFiles } = this.state
     if (!droppedFiles || !droppedFiles.length) {
       this.handleDropFileModalCancel()
@@ -462,7 +463,9 @@ class Term extends Component {
           return
         }
         window._apiControlSelectFile = filePaths
-        this.attachAddon._sendData('trz\r')
+        await window.store.runQuickCommand('trz', false, [this.props.tab.id], {
+          source: 'terminal-file-drop-transfer'
+        })
         break
       }
       case 'rzUpload': {
@@ -472,7 +475,9 @@ class Term extends Component {
           return
         }
         window._apiControlSelectFile = filePaths
-        this.attachAddon._sendData('rz\r')
+        await window.store.runQuickCommand('rz', false, [this.props.tab.id], {
+          source: 'terminal-file-drop-transfer'
+        })
         break
       }
       case 'inputPath':
@@ -629,12 +634,6 @@ class Term extends Component {
     )
   }
 
-  explainWithAi = () => {
-    window.store.explainWithAi(
-      this.term.getSelection()
-    )
-  }
-
   renderContextMenu = () => {
     const { hasSelection } = this.state
     const copyed = true
@@ -670,12 +669,6 @@ class Term extends Component {
         icon: <iconsMap.CheckSquareOutlined />,
         label: e('selectall'),
         extra: selectAllShortcut
-      },
-      {
-        key: 'explainWithAi',
-        icon: <AIIcon />,
-        label: e('explainWithAi'),
-        disabled: !hasSelection
       },
       {
         key: 'onClear',
@@ -832,35 +825,14 @@ class Term extends Component {
 
   onPasswordPromptDetected = () => {
     window.store.notifyTabPasswordPrompt(this.props.tab.id)
-    if (!this.props.config.showCmdSuggestions) {
-      return
-    }
-    const cursorPos = this.getCursorPosition()
-    if (cursorPos) {
-      refsStatic
-        .get('terminal-suggestions')
-        ?.openPasswordSuggestions(cursorPos)
-    }
   }
 
   onPasswordPromptCancelled = () => {
     window.store.clearTabPasswordPrompt(this.props.tab.id)
-    const suggestions = refsStatic.get('terminal-suggestions')
-    if (suggestions?.state?.passwordMode) {
-      suggestions.closeSuggestions()
-    }
   }
 
   onData = (d) => {
     this.handleInputEvent(d)
-    // Skip normal suggestion logic when in password mode
-    const suggestions = refsStatic.get('terminal-suggestions')
-    if (suggestions?.state?.passwordMode) {
-      if (d === '\r' || d === '\n') {
-        this.closeSuggestions()
-      }
-      return
-    }
     if (this.props.config.showCmdSuggestions) {
       const data = this.getCurrentInput()
       if (data && d !== '\r' && d !== '\n') {
@@ -1002,9 +974,11 @@ class Term extends Component {
         type: 'delayed_script',
         script: script.script,
         delay: script.delay || 0,
-        execute: () => {
+        execute: async () => {
           if (script.script) {
-            this.attachAddon._sendData(script.script + '\r')
+            await window.store.runQuickCommand(script.script, false, [this.props.tab.id], {
+              source: 'startup-script'
+            })
           }
         }
       })
@@ -1052,7 +1026,7 @@ class Term extends Component {
       if (item.type === 'shell_integration') {
         await item.execute()
       } else if (item.type === 'delayed_script') {
-        item.execute()
+        await item.execute()
         // Wait for the specified delay before processing next item
         if (item.delay > 0) {
           await new Promise(resolve => {
@@ -1243,8 +1217,13 @@ class Term extends Component {
         : typeMap.local
     })
     const isAutoReconnect = !!(tab.autoReConnect && this.props.config.autoReconnectTerminal)
+    const connectionStartTime = Date.now()
     const r = await createTerm(opts)
       .catch(err => {
+        window.store.updateBookmarkHealthFromTab(tab, {
+          status: 'error',
+          error: err
+        })
         if (!isAutoReconnect) {
           const text = err.message
           this.handleError({ message: text, from, srcId })
@@ -1269,6 +1248,10 @@ class Term extends Component {
     }
     this.port = r.port
     this.setStatus(statusMap.success)
+    window.store.updateBookmarkHealthFromTab(tab, {
+      status: 'ok',
+      latencyMs: Date.now() - connectionStartTime
+    })
     refs.get('sftp-' + id)?.initData(id, r.port)
     term.pid = id
     this.pid = id
@@ -1306,7 +1289,7 @@ class Term extends Component {
   handleError = ({ message: errorMessage, from, srcId }) => {
     this.setState({
       terminalError: {
-        message: errorMessage || 'Failed to create terminal session',
+        message: errorMessage || '创建终端会话失败',
         from,
         srcId
       }
@@ -1431,7 +1414,9 @@ class Term extends Component {
   }
 
   batchInput = (cmd) => {
-    this.attachAddon._sendData(cmd + '\r')
+    return window.store.runQuickCommand(cmd, false, [this.props.tab.id], {
+      source: 'batch-input-terminal-method'
+    })
   }
 
   onResizeTerminal = size => {

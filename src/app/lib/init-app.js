@@ -8,7 +8,7 @@ const {
 } = require('electron')
 const globalState = require('./glob-state')
 const {
-  packInfo
+  productIdentity
 } = require('../common/runtime-constants')
 const buildMenu = require('./menu')
 
@@ -16,10 +16,17 @@ function capitalizeFirstLetter (string) {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
 
+function getRuntimeLang (langMap, lang = 'zh_cn') {
+  return (langMap[lang] && langMap[lang].lang) ||
+    (langMap.zh_cn && langMap.zh_cn.lang) ||
+    (langMap.en_us && langMap.en_us.lang) ||
+    {}
+}
+
 function initApp (langMap, config) {
   globalState.set('langMap', langMap)
-  globalState.set('getLang', (lang = config.language || 'en_us') => {
-    return langMap[lang].lang
+  globalState.set('getLang', (lang = config.language || 'zh_cn') => {
+    return getRuntimeLang(langMap, lang)
   })
   globalState.set('translate', txt => {
     const config = globalState.get('config')
@@ -38,7 +45,7 @@ function initApp (langMap, config) {
     globalState.set('timer', setTimeout(() => globalState.get('win').minimize(), 500))
     if (Notification.isSupported()) {
       const notice = new Notification({
-        title: `${packInfo.name} ${e('isRunning')}, ${e('press')} ${config.hotkey} ${e('toShow')}`
+        title: `${productIdentity.productName} ${e('isRunning')}, ${e('press')} ${config.hotkey} ${e('toShow')}`
       })
       notice.show()
     }

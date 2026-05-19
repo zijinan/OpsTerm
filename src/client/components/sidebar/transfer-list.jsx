@@ -4,7 +4,8 @@ import {
 } from '@ant-design/icons'
 import {
   Badge,
-  Popover
+  Popover,
+  Tooltip
 } from 'antd'
 import TransferModal from './transfer-modal'
 import './transfer.styl'
@@ -41,21 +42,22 @@ export default memo(function TransferList (props) {
     content: <TransferModal {...transferModalProps} />
   }
   return (
-    <div
-      className='control-icon-wrap'
-      title={e('fileTransfers')}
-    >
-      <Popover
-        {...popProps}
+    <Tooltip title={e('fileTransfers')} placement='right' mouseEnterDelay={0.25}>
+      <div
+        className='control-icon-wrap'
       >
-        <Badge
-          {...bdProps}
+        <Popover
+          {...popProps}
         >
-          <SwapOutlined
-            className='iblock font20 control-icon'
-          />
-        </Badge>
-      </Popover>
-    </div>
+          <Badge
+            {...bdProps}
+          >
+            <SwapOutlined
+              className='iblock font20 control-icon'
+            />
+          </Badge>
+        </Popover>
+      </div>
+    </Tooltip>
   )
 })

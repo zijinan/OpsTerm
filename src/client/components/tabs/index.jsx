@@ -28,6 +28,7 @@ import AddBtn from './add-btn'
 import AppDrag from './app-drag'
 import NoSession from './no-session'
 import classNames from 'classnames'
+import WorkspaceToolbar from './workspace-toolbar.jsx'
 
 export default class Tabs extends Component {
   constructor (props) {
@@ -259,8 +260,11 @@ export default class Tabs extends Component {
     const w1 = isMacJs && (config.useSystemTitleBar || window.et.isWebApp)
       ? 30
       : this.getExtraTabWidth()
+    const toolbarReserve = this.shouldRenderWindowControl() && width > 900
+      ? 550
+      : 166
     const style = {
-      width: width - w1 - 166
+      width: Math.max(160, width - w1 - toolbarReserve)
     }
     return (
       <div
@@ -354,6 +358,10 @@ export default class Tabs extends Component {
     return (
       <div className='tabs' ref={this.tabsRef}>
         {this.renderContent()}
+        <WorkspaceToolbar
+          batch={this.props.batch}
+          visible={this.shouldRenderWindowControl()}
+        />
         {
           this.renderWindowControl()
         }

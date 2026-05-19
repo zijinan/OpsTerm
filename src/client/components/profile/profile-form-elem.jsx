@@ -56,7 +56,7 @@ export default function ProfileFormElem (props) {
     form,
     store: props.store
   }
-  const profileDefaultWikiLink = 'https://github.com/electerm/electerm/wiki/Default-Profile'
+  const profileDefaultWikiLink = 'https://example.invalid/opsterm/docs/default-profile'
   const defaultLabel = (
     <span>
       {e('default')} <HelpIcon link={profileDefaultWikiLink} />
@@ -75,9 +75,9 @@ export default function ProfileFormElem (props) {
         label={e('profileName')}
         {...formItemLayout}
         rules={[{
-          max: 60, message: '60 chars max'
+          max: 60, message: '最多 60 个字符'
         }, {
-          required: true, message: 'Name required'
+          required: true, message: '请输入配置名称'
         }]}
         hasFeedback
         name='name'

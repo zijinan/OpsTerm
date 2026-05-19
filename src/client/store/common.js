@@ -13,14 +13,17 @@ import {
   connectionMap
 } from '../common/constants'
 import * as ls from '../common/safe-local-storage'
-import { refs, refsStatic } from '../components/common/ref'
+import { refs } from '../components/common/ref'
 import { action } from 'manate'
 import uid from '../common/uid'
 import deepCopy from 'json-deep-copy'
-import { aiConfigsArr } from '../components/ai/ai-config-props'
+import commandSafety from '../common/command-safety'
 
 const e = window.translate
 const { assign } = Object
+const {
+  detectCommandSecrets
+} = commandSafety
 
 export default Store => {
   Store.prototype.storeAssign = function (updates) {
@@ -48,10 +51,6 @@ export default Store => {
       const term = refs.get('term-' + store.activeTabId)
       term && term.handleShowInfo()
     }, 300)
-  }
-
-  Store.prototype.toggleAIConfig = function () {
-    window.store.showAIConfigModal = true
   }
 
   Store.prototype.onResize = debounce(async function () {
@@ -224,40 +223,14 @@ export default Store => {
     return window.store.applyProfile(tab)
   }
 
-  Store.prototype.handleOpenAIPanel = function () {
-    const { store } = window
-    store.rightPanelVisible = true
-    store.rightPanelTab = 'ai'
-  }
-
-  Store.prototype.explainWithAi = function (txt) {
-    const { store } = window
-    store.handleOpenAIPanel()
-    setTimeout(() => {
-      refsStatic.get('AIChat')?.setPrompt(`explain terminal output: ${txt}`)
-    }, 500)
-    setTimeout(() => {
-      refsStatic.get('AIChat')?.handleSubmit()
-    }, 1200)
-  }
-
   Store.prototype.runCommandInTerminal = function (cmd) {
-    window.store.batchInputSelectedTabIds.forEach(id => {
-      refs.get('term-' + id)?.runQuickCommand(cmd)
+    return window.store.runQuickCommand(cmd, false, window.store.batchInputSelectedTabIds, {
+      source: 'batch-input'
     })
   }
 
-  Store.prototype.removeAiHistory = function (id) {
-    const { store } = window
-    const index = store.aiChatHistory.findIndex(d => d.id === id)
-    if (index === -1) {
-      return
-    }
-    window.store.aiChatHistory.splice(index, 1)
-  }
-
   Store.prototype.getLangName = function (
-    lang = window.store?.config.language || 'en_us'
+    lang = window.store?.config.language || 'zh_cn'
   ) {
     return get(window.langMap, `[${lang}].name`)
   }
@@ -297,16 +270,15 @@ export default Store => {
     }
   }
 
-  Store.prototype.aiConfigMissing = function () {
-    return aiConfigsArr.filter(k => k !== 'apiKeyAI' && k !== 'proxyAI').some(k => !window.store.config[k])
-  }
-
   Store.prototype.clearHistory = function () {
     window.store.history = []
   }
 
   Store.prototype.addCmdHistory = action(function (cmd) {
     if (!cmd || !cmd.trim()) {
+      return
+    }
+    if (detectCommandSecrets(cmd).hasSecret) {
       return
     }
     const { terminalCommandHistory } = window.store
@@ -341,8 +313,13 @@ export default Store => {
     window.store.terminalCommandHistory = []
   }
 
-  Store.prototype.runCmdFromHistory = function (cmd) {
-    window.store.runQuickCommand(cmd)
+  Store.prototype.runCmdFromHistory = async function (cmd) {
+    const result = await window.store.runQuickCommand(cmd, false, undefined, {
+      source: 'command-history'
+    })
+    if (result?.cancelled) {
+      return
+    }
     window.store.addCmdHistory(cmd)
   }
 }

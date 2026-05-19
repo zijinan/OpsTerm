@@ -4,7 +4,8 @@ const {
   writeSrc,
   uploadToR2,
   builder,
-  patchNsisKeepShortcuts
+  patchNsisKeepShortcuts,
+  patchElectronBuilderWindowsRcedit
 } = require('./build-common')
 
 async function main () {
@@ -12,6 +13,7 @@ async function main () {
   echo('running build for win part nsis installer')
 
   patchNsisKeepShortcuts()
+  patchElectronBuilderWindowsRcedit()
 
   echo('build nsis')
   const src = 'win-x64-installer.exe'

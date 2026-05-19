@@ -9,6 +9,7 @@ import {
   isMac,
   isWin,
   packInfo,
+  productIdentity,
   downloadUpgradeTimeout
 } from '../../common/constants'
 import { checkSkipSrc } from '../../common/check-skip-src'
@@ -26,15 +27,12 @@ const {
 } = packInfo
 
 const downloadMirrorList = [
-  'github',
-  'gh-proxy',
-  'sourceforge',
-  'r2'
+  'direct'
 ]
 
 export default class Upgrade extends PureComponent {
   state = {
-    mirror: downloadMirrorList[1]
+    mirror: downloadMirrorList[0]
   }
 
   downloadTimer = null
@@ -114,7 +112,7 @@ export default class Upgrade extends PureComponent {
 
   timeout = () => {
     this.cancel()
-    message.error('Download timeout, please try again')
+    message.error('下载超时，请重试')
   }
 
   onEnd = () => {
@@ -129,7 +127,7 @@ export default class Upgrade extends PureComponent {
           ...newTerm(undefined, true),
           runScripts: [
             {
-              script: 'npm install -g electerm',
+              script: `npm install -g ${productIdentity.packageName}`,
               delay: 500
             }
           ]
@@ -172,7 +170,7 @@ export default class Upgrade extends PureComponent {
     })
     if (!releaseVer) {
       return this.changeProps({
-        error: 'Can not get version info'
+        error: '无法获取版本信息'
       })
     }
     const { skipVersion = 'v0.0.0' } = this.props
@@ -217,12 +215,12 @@ export default class Upgrade extends PureComponent {
           </span>
         </div>
         <div className='upgrade-panel-body'>
-          You can visit
+          你可以访问
           <Link
             to={homepage}
             className='mg1x'
           >{homepage}
-          </Link> to download new version.
+          </Link> 下载新版本。
         </div>
       </div>
     )

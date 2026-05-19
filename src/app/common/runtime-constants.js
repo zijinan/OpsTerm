@@ -14,20 +14,21 @@ const isArm = arch.includes('arm')
 
 const { NODE_ENV, NODE_TEST } = process.env
 const isDev = NODE_ENV === 'development'
+const { productIdentity } = require('./product-identity')
 const iconPath = resolve(
   __dirname,
   (
     isDev
-      ? '../../../node_modules/@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-      : '../assets/images/electerm-round-128x128.png'
+      ? '../../../src/client/assets/brand/app-icon.png'
+      : '../assets/images/app-icon.png'
   )
 )
 const trayIconPath = resolve(
   __dirname,
   (
     isDev
-      ? '../../../node_modules/@electerm/electerm-resource/tray-icons/electerm-tray.png'
-      : '../assets/images/electerm-tray.png'
+      ? '../../../src/client/assets/brand/tray-icon.png'
+      : '../assets/images/tray-icon.png'
   )
 )
 const extIconPath = isDev
@@ -49,8 +50,9 @@ module.exports = {
   defaultUserName,
   minWindowWidth: 590,
   minWindowHeight: 400,
-  defaultLang: 'en_us',
+  defaultLang: 'zh_cn',
   tempDir: require('os').tmpdir(),
   homeOrTmp: os.homedir() || os.tmpdir(),
+  productIdentity,
   packInfo: require(isDev ? '../../../package.json' : '../package.json')
 }

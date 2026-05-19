@@ -1,12 +1,10 @@
 import {
   BookOutlined,
-  CloudSyncOutlined,
   InfoCircleOutlined,
-  PictureOutlined,
   PlusCircleOutlined,
+  QuestionCircleOutlined,
   SettingOutlined,
   UpCircleOutlined,
-  AppstoreOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons'
 import { Tooltip, Popover } from 'antd'
@@ -15,6 +13,7 @@ import TransferList from './transfer-list'
 import MenuBtn from '../sys-menu/menu-btn'
 import QuickConnect from '../tabs/quick-connect'
 import {
+  packInfo,
   sidebarWidth,
   settingMap,
   modals
@@ -25,6 +24,7 @@ import hasActiveInput from '../../common/has-active-input'
 import './sidebar.styl'
 
 const e = window.translate
+const HELP_TITLE = '帮助'
 
 export default function Sidebar (props) {
   const {
@@ -32,7 +32,6 @@ export default function Sidebar (props) {
     upgradeInfo,
     settingTab,
     settingItem,
-    isSyncingSetting,
     leftSidebarWidth,
     pinned,
     fileTransfers,
@@ -41,8 +40,7 @@ export default function Sidebar (props) {
     transferTab,
     showModal,
     showInfoModal,
-    sidebarPanelTab,
-    openWidgetsModal
+    sidebarPanelTab
   } = props
 
   const { store } = window
@@ -85,12 +83,14 @@ export default function Sidebar (props) {
     window.store.upgradeInfo.showUpgradeModal = true
   }
 
+  const handleOpenHelp = () => {
+    window.pre.openExternal(packInfo.knownIssuesLink || packInfo.homepage)
+  }
+
   const {
     onNewSsh,
     openSetting,
     openAbout,
-    openSettingSync,
-    openTerminalThemes,
     setLeftSidePanelWidth
   } = store
   const {
@@ -101,10 +101,7 @@ export default function Sidebar (props) {
   } = upgradeInfo
   const showSetting = showModal === modals.setting
   const settingActive = showSetting && settingTab === settingMap.setting && settingItem.id === 'setting-common'
-  const syncActive = showSetting && settingTab === settingMap.setting && settingItem.id === 'setting-sync'
-  const themeActive = showSetting && settingTab === settingMap.terminalThemes
   const bookmarksActive = showSetting && settingTab === settingMap.bookmarks
-  const widgetsActive = showSetting && settingTab === settingMap.widgets
   const sideProps = openedSideBar
     ? {
         className: 'sidebar-list',
@@ -130,98 +127,84 @@ export default function Sidebar (props) {
   return (
     <div {...sidebarProps}>
       <div className='sidebar-bar btns'>
-        <div className='control-icon-wrap'>
+        <div className='sidebar-brand'>
           <MenuBtn store={store} config={store.config} />
         </div>
-        <SideIcon
-          title={e('newBookmark')}
-        >
-          <PlusCircleOutlined
-            className='font22 iblock control-icon'
-            onClick={onNewSsh}
-          />
-        </SideIcon>
-        <Popover
-          content={<QuickConnect inputOnly />}
-          trigger='click'
-          placement='right'
-        >
-          <div className='control-icon-wrap' title={e('quickConnect')}>
-            <ThunderboltOutlined
+        <div className='sidebar-nav-main'>
+          <SideIcon
+            title={e('newBookmark')}
+          >
+            <PlusCircleOutlined
+              className='font22 iblock control-icon'
+              onClick={onNewSsh}
+            />
+          </SideIcon>
+          <SideIcon title={e('quickConnect')}>
+            <Popover
+              content={<QuickConnect inputOnly />}
+              trigger='click'
+              placement='right'
+            >
+              <ThunderboltOutlined
+                className='font20 iblock control-icon'
+              />
+            </Popover>
+          </SideIcon>
+          <SideIcon
+            title={e(settingMap.bookmarks)}
+            active={bookmarksActive}
+          >
+            <BookOutlined
+              onClick={handleClickBookmark}
               className='font20 iblock control-icon'
             />
-          </div>
-        </Popover>
-        <SideIcon
-          title={e(settingMap.bookmarks)}
-          active={bookmarksActive}
-        >
-          <BookOutlined
-            onClick={handleClickBookmark}
-            className='font20 iblock control-icon'
-          />
-        </SideIcon>
-        <TransferList {...transferProps} />
-        <SideIcon
-          title={e(settingMap.terminalThemes)}
-          active={themeActive}
-        >
-          <PictureOutlined
-            className='font20 iblock pointer control-icon'
-            onClick={openTerminalThemes}
-          />
-        </SideIcon>
-        <SideIcon
-          title={e(settingMap.setting)}
-          active={settingActive}
-        >
-          <SettingOutlined className='iblock font20 control-icon' onClick={openSetting} />
-        </SideIcon>
-        <SideIcon
-          title={e('settingSync')}
-          active={syncActive}
-        >
-          <CloudSyncOutlined
-            className='iblock font20 control-icon'
-            onClick={openSettingSync}
-            spin={isSyncingSetting}
-          />
-        </SideIcon>
-        <SideIcon
-          title={e('widgets')}
-          active={widgetsActive}
-        >
-          <AppstoreOutlined className='iblock font20 control-icon' onClick={openWidgetsModal} />
-        </SideIcon>
+          </SideIcon>
+          <TransferList {...transferProps} />
+        </div>
+        <div className='sidebar-nav-bottom'>
+          <SideIcon
+            title={e(settingMap.setting)}
+            active={settingActive}
+          >
+            <SettingOutlined className='iblock font20 control-icon' onClick={openSetting} />
+          </SideIcon>
 
-        <SideIcon
-          title={e('about')}
-          active={showInfoModal}
-        >
-          <InfoCircleOutlined
-            className='iblock font16 control-icon open-about-icon'
-            onClick={openAbout}
-          />
-        </SideIcon>
-        {
-          !checkingRemoteVersion && !showUpgradeModal && shouldUpgrade
-            ? (
-              <Tooltip
-                title={`${e('upgrading')} ${upgradePercent || 0}%`}
-                placement='right'
-              >
-                <div
-                  className='control-icon-wrap'
+          <SideIcon title={HELP_TITLE}>
+            <QuestionCircleOutlined
+              className='iblock font18 control-icon'
+              onClick={handleOpenHelp}
+            />
+          </SideIcon>
+
+          <SideIcon
+            title={e('about')}
+            active={showInfoModal}
+          >
+            <InfoCircleOutlined
+              className='iblock font18 control-icon open-about-icon'
+              onClick={openAbout}
+            />
+          </SideIcon>
+          {
+            !checkingRemoteVersion && !showUpgradeModal && shouldUpgrade
+              ? (
+                <Tooltip
+                  title={`${e('upgrading')} ${upgradePercent || 0}%`}
+                  placement='right'
                 >
-                  <UpCircleOutlined
-                    className='iblock font18 control-icon upgrade-icon'
-                    onClick={handleShowUpgrade}
-                  />
-                </div>
-              </Tooltip>
-              )
-            : null
-        }
+                  <div
+                    className='control-icon-wrap'
+                  >
+                    <UpCircleOutlined
+                      className='iblock font18 control-icon upgrade-icon'
+                      onClick={handleShowUpgrade}
+                    />
+                  </div>
+                </Tooltip>
+                )
+              : null
+          }
+        </div>
       </div>
       <SidePanel
         sideProps={sideProps}

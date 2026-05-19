@@ -3,5 +3,5 @@
  */
 
 export default (lang) => {
-  return `https://github.com/electerm/electerm-locales/edit/master/locales/${lang}.js`
+  return `https://example.invalid/opsterm/i18n/${lang}`
 }

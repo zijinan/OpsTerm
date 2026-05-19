@@ -181,7 +181,9 @@ export default class ItemListTree extends Component {
       bookmarkGroupTree: this.props.bookmarkGroupTree,
       bookmarksMap: this.props.bookmarksMap,
       expandedKeys: this.props.expandedKeys,
-      keyword: this.state.keyword
+      keyword: this.state.keyword,
+      hideSensitive: Boolean(window.store?.config?.hideIP),
+      showHealth: window.store?.config?.enableHostHealthStatus !== false
     })
   }
 
@@ -403,6 +405,13 @@ export default class ItemListTree extends Component {
     )
     if (bookmark) {
       this.props.onClickItem(bookmark)
+    }
+  }
+
+  quickOpenItem = (e, item) => {
+    e.stopPropagation()
+    if (item?.id) {
+      this.selectBookmarkById(item.id)
     }
   }
 
@@ -732,7 +741,8 @@ export default class ItemListTree extends Component {
             'onDrop',
             'onDragEnter',
             'onDragLeave',
-            'onDragOver'
+            'onDragOver',
+            'quickOpenItem'
           ]
         )}
         handleExpand={this.onExpandKey}

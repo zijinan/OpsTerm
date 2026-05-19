@@ -184,8 +184,8 @@ export class TransferClientBase {
   openFileSelect = async (options = {}) => {
     const {
       directory = false,
-      title = 'Choose some files to send',
-      message = 'Choose some files to send'
+      title = '选择要发送的文件',
+      message = '选择要发送的文件'
     } = options
 
     let files
@@ -243,8 +243,8 @@ export class TransferClientBase {
     const lastPath = this.storageKey ? getItem(this.storageKey) : null
 
     const savePaths = await window.api.openDialog({
-      title: 'Choose a folder to save file(s)',
-      message: 'Choose a folder to save file(s)',
+      title: '选择保存文件的文件夹',
+      message: '选择保存文件的文件夹',
       defaultPath: lastPath || undefined,
       properties: [
         'openDirectory',

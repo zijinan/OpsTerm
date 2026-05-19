@@ -6,7 +6,7 @@ import { PureComponent } from 'react'
 import {
   Popover
 } from 'antd'
-import logoRef from '@electerm/electerm-resource/res/imgs/electerm.svg'
+import logoRef from '../../assets/brand/app-logo-shell-v2.png'
 import { shortcutDescExtend } from '../shortcuts/shortcut-handler.js'
 import MenuRender from './sys-menu.jsx'
 import { refsStatic } from '../common/ref.js'
@@ -194,6 +194,7 @@ class MenuBtn extends PureComponent {
     const popProps = {
       content: this.renderMenu(),
       // open: this.state.opened,
+      overlayClassName: 'sys-menu-popover',
       placement: 'right',
       trigger: ['click']
     }
@@ -202,7 +203,7 @@ class MenuBtn extends PureComponent {
         <div
           {...pops}
         >
-          <img src={logo} width={28} height={28} />
+          <img src={logo} width={28} height={28} alt='' />
         </div>
       </Popover>
     )

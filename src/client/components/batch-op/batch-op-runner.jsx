@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { refsStatic } from '../common/ref'
+import { refs, refsStatic } from '../common/ref'
 import { statusMap } from '../../common/constants'
 import { autoRun } from 'manate'
 import uid from '../../common/uid'
@@ -56,7 +56,7 @@ export default class BatchOpRunner extends Component {
       try {
         workflows = JSON.parse(content)
         if (!Array.isArray(workflows)) {
-          throw new Error('Workflow must be an array')
+          throw new Error('工作流必须是数组')
         }
       } catch (e) {
         console.error('Invalid batch operation JSON:', e.message)
@@ -73,7 +73,7 @@ export default class BatchOpRunner extends Component {
 
   async _executeWorkflow (workflows) {
     if (!Array.isArray(workflows)) {
-      throw new Error('Workflow must be an array')
+      throw new Error('工作流必须是数组')
     }
 
     this.steps = []
@@ -116,7 +116,7 @@ export default class BatchOpRunner extends Component {
     const { action, prevDelay, afterDelay } = step
 
     if (!action) {
-      throw new Error('Step must have an "action" field')
+      throw new Error('步骤必须包含 action 字段')
     }
 
     if (prevDelay > 0) {
@@ -141,7 +141,7 @@ export default class BatchOpRunner extends Component {
         result = await this._batchStepSftpDownload(s)
         break
       default:
-        throw new Error(`Unknown action: ${action}`)
+        throw new Error(`未知动作：${action}`)
     }
 
     if (afterDelay > 0) {
@@ -207,7 +207,7 @@ export default class BatchOpRunner extends Component {
           this._refWait.stop()
           delete this._refWait
         }
-        reject(new Error('Connection timeout'))
+        reject(new Error('连接超时'))
       }, 30000)
 
       this._refWait = autoRun(() => {
@@ -222,7 +222,7 @@ export default class BatchOpRunner extends Component {
           clearTimeout(timeout)
           this._refWait && this._refWait.stop()
           delete this._refWait
-          reject(new Error('Connection failed: ' + (tab.errorMsg || 'unknown error')))
+          reject(new Error('连接失败：' + (tab.errorMsg || '未知错误')))
         }
         return window.store.tabs
       })
@@ -234,13 +234,12 @@ export default class BatchOpRunner extends Component {
     const tabId = this.currentTabId
 
     if (!tabId) {
-      throw new Error('No active tab. Please connect first.')
+      throw new Error('没有活动标签页，请先连接')
     }
 
-    const { refs } = await import('../common/ref')
     const term = refs.get('term-' + tabId)
     if (!term || !term.term) {
-      throw new Error('Terminal not found')
+      throw new Error('未找到终端')
     }
 
     let waited = 0
@@ -249,10 +248,17 @@ export default class BatchOpRunner extends Component {
       waited += 200
     }
     if (!term.attachAddon) {
-      throw new Error('Terminal not ready: attach addon not initialized')
+      throw new Error('终端未就绪：attach addon 尚未初始化')
     }
 
-    term.runQuickCommand(step.command)
+    const { store } = window
+    const result = await store.runQuickCommand(step.command, false, [tabId], {
+      source: 'batch-operation',
+      cancelMessage: 'Batch command cancelled'
+    })
+    if (result?.cancelled) {
+      throw new Error(result.message || '批量命令已取消')
+    }
 
     return {
       success: true,
@@ -287,7 +293,7 @@ export default class BatchOpRunner extends Component {
           this._refTransferWait.stop()
           delete this._refTransferWait
         }
-        reject(new Error('Transfer timeout (1 hour)'))
+        reject(new Error('传输超时（1 小时）'))
       }, 60 * 60 * 1000)
 
       this._refTransferWait = autoRun(() => {
@@ -298,7 +304,7 @@ export default class BatchOpRunner extends Component {
           this._refTransferWait && this._refTransferWait.stop()
           delete this._refTransferWait
           if (item.error) {
-            reject(new Error('Transfer failed: ' + item.error))
+            reject(new Error('传输失败：' + item.error))
           } else {
             resolve(item)
           }

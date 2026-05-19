@@ -8,6 +8,8 @@ const { generateKeyPairSync } = require('@electerm/ssh2/lib/keygen.js')
 
 const {
   appendKnownHost,
+  buildHostMismatchError,
+  buildUnknownHostPrompt,
   checkKnownHosts,
   getHostKeyMeta,
   matchesKnownHostField
@@ -78,5 +80,31 @@ describe('ssh known_hosts verification', () => {
     } finally {
       await fs.promises.rm(tempDir, { recursive: true, force: true })
     }
+  })
+
+  test('unknown and mismatch messages expose fingerprint without secrets', () => {
+    const hostKey = createHostKey('prompt')
+    const meta = getHostKeyMeta(hostKey)
+    const prompt = buildUnknownHostPrompt({
+      host: 'example.test',
+      port: 2222,
+      meta,
+      knownHostsPath: '/tmp/known_hosts'
+    })
+    const mismatch = buildHostMismatchError({
+      host: 'example.test',
+      port: 2222,
+      meta,
+      knownHostsPath: '/tmp/known_hosts'
+    })
+
+    assert.equal(prompt.mode, 'confirm')
+    assert.match(prompt.name, /Trust SSH host key/)
+    assert.ok(prompt.instructions.some(line => line.includes(`SHA256:${meta.sha256}`)))
+    assert.ok(prompt.instructions.some(line => line.includes('/tmp/known_hosts')))
+    assert.match(mismatch.message, /SSH host key verification failed/)
+    assert.equal(mismatch.message.includes(`SHA256:${meta.sha256}`), true)
+    assert.equal(mismatch.message.includes('password'), false)
+    assert.equal(mismatch.message.includes('passphrase'), false)
   })
 })

@@ -50,13 +50,15 @@ export default class SessionWrapper extends Component {
       cwd: '',
       sftpPathFollowSsh: !!props.config.sftpPathFollowSsh,
       key: Math.random(),
-      splitSize: [50, 50],
+      splitSize: [58, 42],
       sessionOptions: null,
       delKeyPressed: false,
       broadcastInput: false,
       keepaliveEnabled: false
     }
-    props.tab.sshSftpSplitView = !!props.config.sshSftpSplitView
+    if (typeof props.tab.sshSftpSplitView !== 'boolean') {
+      props.tab.sshSftpSplitView = !!props.config.sshSftpSplitView
+    }
   }
 
   minWithForSplit = 640

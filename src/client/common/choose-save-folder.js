@@ -4,8 +4,8 @@ const {
 
 export async function chooseSaveDirectory () {
   const savePaths = await openDialog({
-    title: 'Choose a folder to save file(s)',
-    message: 'Choose a folder to save file(s)',
+    title: '选择文件保存文件夹',
+    message: '选择文件保存文件夹',
     properties: [
       'openDirectory',
       'showHiddenFiles',

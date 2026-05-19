@@ -1,8 +1,16 @@
 const { fork } = require('child_process')
 const path = require('path')
+const { appPath, defaultUserName } = require('../common/app-props')
+const { safeEncrypt, safeDecrypt } = require('../lib/safe-storage')
+const { createAppCredentialStore } = require('../lib/credential-store')
+const { resolveCredentialRecordForRuntime } = require('../common/credential-ref')
 
 // Map to store active terminal processes (pid -> {child, port, ws})
 const activeTerminals = new Map()
+const credentialStore = createAppCredentialStore(appPath, defaultUserName, {
+  enc: safeEncrypt,
+  dec: safeDecrypt
+})
 
 // Track the last port assigned
 let lastPort = 30975
@@ -92,6 +100,10 @@ async function sendMsgToChildProcess (pid, msg) {
 }
 
 exports.terminal = async function (initOptions, ws, uid) {
+  initOptions = resolveCredentialRecordForRuntime(initOptions, {
+    dbName: 'bookmarks',
+    credentialStore
+  })
   const type = initOptions.termType || initOptions.type || 'terminal'
   const port = await getPort()
   const child = await runSessionServer(type, port)
@@ -146,6 +158,10 @@ exports.terminal = async function (initOptions, ws, uid) {
 }
 
 exports.testConnection = async function (initOptions, ws, uid) {
+  initOptions = resolveCredentialRecordForRuntime(initOptions, {
+    dbName: 'bookmarks',
+    credentialStore
+  })
   const type = initOptions.termType || initOptions.type || 'terminal'
   const port = await getPort()
   const child = await runSessionServer(type, port)

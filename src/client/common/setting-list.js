@@ -1,8 +1,6 @@
 import {
-  settingSyncId,
   settingShortcutsId,
   settingTerminalId,
-  settingAiId,
   settingPasswordsId
 } from '../common/constants'
 
@@ -16,14 +14,6 @@ export default () => ([
   {
     id: settingShortcutsId,
     title: e('settingShortcuts')
-  },
-  {
-    id: settingSyncId,
-    title: e('settingSync')
-  },
-  {
-    id: settingAiId,
-    title: 'AI'
   },
   {
     id: settingPasswordsId,

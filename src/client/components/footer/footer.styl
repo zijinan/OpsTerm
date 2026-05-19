@@ -1,15 +1,16 @@
 .main-footer
-  background var(--main)
+  background var(--background)
   height 36px
   position absolute
-  left 44px
+  left 56px
   right 0
   bottom 0
   z-index 200
+  border-top 1px solid var(--borderSubtle)
 .pinned
   .main-footer
   .qm-wrap-tooltip
-    left 343px
+    left 356px
 
 .terminal-footer-flex
   display flex
@@ -42,6 +43,14 @@
       display none
 .batch-input-holder
   width 100px
+.batch-input-target-summary
+  display inline-block
+  margin 0 6px
+  color var(--color)
+  opacity .72
+  font-size 12px
+  line-height 24px
+  white-space nowrap
 @media (max-width: 500px)
   .batch-input-outer
     &.bi-show

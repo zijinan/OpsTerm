@@ -9,7 +9,7 @@ const FormItem = Form.Item
 const e = window.translate
 
 export default function ProfileFormSsh (props) {
-  const { form } = props
+  const { form, store = window.store } = props
   return (
     <>
       <FormItem
@@ -18,21 +18,21 @@ export default function ProfileFormSsh (props) {
         hasFeedback
         name='username'
         rules={[{
-          max: 128, message: '128 chars max'
+          max: 128, message: '最多 128 个字符'
         }]}
       >
-        <Input />
+        <Input autoComplete='off' />
       </FormItem>
       {
         renderAuth({
-          store: window.store,
+          store,
           form,
           authType: 'password'
         })
       }
       {
         renderAuth({
-          store: window.store,
+          store,
           form
         })
       }

@@ -5,7 +5,6 @@ import {
   settingMap,
   defaultBookmarkGroupId,
   fileOperationsMap,
-  syncTypes,
   infoTabs,
   openedSidebarKey,
   sidebarPinnedKey,
@@ -21,7 +20,6 @@ import {
   dismissDelKeyTipLsKey,
   qmSortByFrequencyKey,
   resolutionsLsKey,
-  syncServerDataKey,
   splitMap
 } from '../common/constants'
 import * as ls from '../common/safe-local-storage'
@@ -86,7 +84,6 @@ export default () => {
 
     // batch input selected tab ids
     _batchInputSelectedTabIds: new Set(),
-    aiChatHistory: [],
 
     // sftp
     fileOperation: fileOperationsMap.cp, // cp or mv
@@ -118,22 +115,12 @@ export default () => {
     rightPanelTab: 'info',
     rightPanelPinned: false,
     rightPanelWidth: parseInt(ls.getItem(rightSidebarWidthKey), 10) || 500,
-    showAIConfigModal: false,
 
     // for settings related
     settingItem: initSettingItem([], settingMap.bookmarks),
     settingTab: settingMap.bookmarks, // setting tab
     bookmarkId: undefined,
     showModal: 0,
-
-    // setting sync related
-    autoSyncReady: false,
-    isSyncingSetting: false,
-    isSyncUpload: false,
-    isSyncDownload: false,
-    syncType: syncTypes.github,
-    // syncServerData: {},
-    syncServerStatus: ls.getItemJSON(syncServerDataKey, {}),
 
     // term search
     termSearchOpen: false,
@@ -197,12 +184,8 @@ export default () => {
     hasNodePty: window.pre.runSync('nodePtyCheck'),
     fullscreen: false,
     hideDelKeyTip: ls.getItem(dismissDelKeyTipLsKey) === 'y',
-    tabsHeight: 36,
+    tabsHeight: 44,
 
-    // widgets
-    widgets: [],
-    widgetInstances: [],
-    autoRunWidgets: [],
     // move item
     openMoveModal: false,
     moveItem: null,

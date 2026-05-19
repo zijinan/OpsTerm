@@ -11,9 +11,19 @@ import delay from '../common/wait'
 import generate from '../common/uid'
 import * as ls from '../common/safe-local-storage'
 import { debounce } from 'lodash-es'
-import { refs } from '../components/common/ref'
 import templates from '../components/quick-commands/templates'
 import { readClipboardAsync } from '../common/clipboard'
+import { confirmCommandExecution } from '../components/quick-commands/command-confirm'
+import commandSafety from '../common/command-safety'
+import {
+  getTerminalCommandTargets,
+  normalizeTerminalCommandTargetIds,
+  runCommandWithSafetyCheck
+} from './terminal-command-safety'
+
+const {
+  sanitizeQuickCommandForStorage
+} = commandSafety
 
 // Function to parse templates in command string
 async function parseTemplates (cmd) {
@@ -46,22 +56,30 @@ export default Store => {
   Store.prototype.addQuickCommand = function (
     qm
   ) {
-    window.store.addItem(qm, settingMap.quickCommands)
+    window.store.addItem(sanitizeQuickCommandForStorage(qm), settingMap.quickCommands)
   }
 
   Store.prototype.editQuickCommand = function (id, update) {
-    window.store.editItem(id, update, settingMap.quickCommands)
+    window.store.editItem(id, sanitizeQuickCommandForStorage(update), settingMap.quickCommands)
   }
 
   Store.prototype.delQuickCommand = function ({ id }) {
     window.store.delItem({ id }, settingMap.quickCommands)
   }
 
-  Store.prototype.runQuickCommand = function (cmd, inputOnly = false) {
-    refs.get('term-' + window.store.activeTabId)?.runQuickCommand(cmd, inputOnly)
+  Store.prototype.confirmCommandExecution = function (cmd, options = {}) {
+    return confirmCommandExecution(cmd, options)
   }
 
-  Store.prototype.runQuickCommandItem = debounce(async (id) => {
+  Store.prototype.runQuickCommand = function (cmd, inputOnly = false, targetIds, options = {}) {
+    return runCommandWithSafetyCheck(window.store, cmd, {
+      ...options,
+      inputOnly,
+      targetIds
+    })
+  }
+
+  Store.prototype.runQuickCommandItem = debounce(async (id, options = {}) => {
     const {
       store
     } = window
@@ -82,6 +100,8 @@ export default Store => {
             ]
           : []
         )
+    const targetIds = normalizeTerminalCommandTargetIds(options.selectedTabIds, store.activeTabId)
+    const targets = getTerminalCommandTargets(store, targetIds)
     for (const q of qms) {
       let realCmd = isWin
         ? q.command.replace(/\n/g, '\n\r')
@@ -91,7 +111,13 @@ export default Store => {
       realCmd = await parseTemplates(realCmd)
 
       await delay(q.delay || 100)
-      runQuickCommand(realCmd, qm.inputOnly)
+      const result = await runQuickCommand(realCmd, qm.inputOnly, targetIds, {
+        source: 'quick-command',
+        targets
+      })
+      if (result?.cancelled) {
+        return
+      }
       store.editQuickCommand(qm.id, {
         clickCount: ((qm.clickCount || 0) + 1)
       })

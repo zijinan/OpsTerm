@@ -5,8 +5,18 @@
 
 const { appPath, defaultUserName } = require('../common/app-props')
 const { safeEncrypt, safeDecrypt } = require('./safe-storage')
+const { createAppCredentialStore } = require('./credential-store')
 
-const encOpts = { enc: safeEncrypt, dec: safeDecrypt }
+const credentialStore = createAppCredentialStore(appPath, defaultUserName, {
+  enc: safeEncrypt,
+  dec: safeDecrypt
+})
+
+const encOpts = {
+  enc: safeEncrypt,
+  dec: safeDecrypt,
+  credentialStore
+}
 
 if (process.versions.node < '22.0.0') {
   const { createDb } = require('./nedb')

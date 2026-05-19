@@ -15,6 +15,11 @@ import { getKeysTakenData } from '../shortcuts/shortcut-utils'
 import deepCopy from 'json-deep-copy'
 import templates from './templates'
 import HelpIcon from '../common/help-icon'
+import commandSafety from '../../common/command-safety'
+
+const {
+  detectCommandSecrets
+} = commandSafety
 
 const FormItem = Form.Item
 const { Option } = Select
@@ -65,6 +70,14 @@ export default function QuickCommandForm (props) {
       labels,
       shortcut
     })
+    const commandText = (commands || [])
+      .map(item => item && item.command)
+      .filter(Boolean)
+      .join('\n')
+    if (detectCommandSecrets(commandText).hasSecret) {
+      message.error('快捷命令包含疑似敏感值，请改用模板或环境变量。')
+      return
+    }
     const update1 = {
       ...update,
       id: uid
@@ -105,7 +118,7 @@ export default function QuickCommandForm (props) {
   const templatesStr = templates.map(t => {
     return `{{${t}}}`
   }).join(', ')
-  const wiki = 'https://github.com/electerm/electerm/wiki/quick-command-templates'
+  const wiki = 'https://example.invalid/opsterm/docs/quick-command-templates'
   return (
     <>
       <Form
@@ -118,9 +131,9 @@ export default function QuickCommandForm (props) {
         <FormItem
           label={e('quickCommandName')}
           rules={[{
-            max: 60, message: '60 chars max'
+            max: 60, message: '最多 60 个字符'
           }, {
-            required: true, message: 'Name required'
+            required: true, message: '请输入快捷命令名称'
           }]}
           hasFeedback
           name='name'

@@ -3,6 +3,12 @@
  */
 
 import uid from '../common/uid'
+import { settingMap } from '../common/constants'
+import hostHealth from '../common/host-health'
+
+const {
+  buildHostHealthPatch
+} = hostHealth
 
 export default Store => {
   Store.prototype.handleGetSerials = async function () {
@@ -17,6 +23,25 @@ export default Store => {
   }
   Store.prototype.setBookmarks = function (items) {
     return window.store.setItems('bookmarks', items)
+  }
+
+  Store.prototype.updateBookmarkHealth = function (bookmarkId, result) {
+    const { store } = window
+    if (!bookmarkId || store.config.enableHostHealthStatus === false) {
+      return
+    }
+    const item = store.bookmarks.find(bookmark => bookmark.id === bookmarkId)
+    if (!item) {
+      return
+    }
+    store.editItem(bookmarkId, buildHostHealthPatch(result), settingMap.bookmarks)
+  }
+
+  Store.prototype.updateBookmarkHealthFromTab = function (tab, result) {
+    if (!tab || tab.from !== settingMap.bookmarks || !tab.srcId) {
+      return
+    }
+    window.store.updateBookmarkHealth(tab.srcId, result)
   }
 
   Store.prototype.openBookmarks = function (ids) {

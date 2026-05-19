@@ -42,25 +42,14 @@ async function loadLocales () {
   }
 }
 
-function findLang (langs, la) {
-  let res = false
-  for (const l of langs) {
-    res = new RegExp(l.reg).test(la)
-    if (res) {
-      res = l.id
-      break
-    }
+const getLang = (config) => {
+  if (!config.language || config.language === 'en_us') {
+    return defaultLang
   }
-  return res
-}
-
-const getLang = (config, sysLocale, langs) => {
   if (config.language) {
     return config.language
   }
-  let l = sysLocale
-  l = l ? l.toLowerCase().replace('-', '_') : defaultLang
-  return findLang(langs, l) || defaultLang
+  return defaultLang
 }
 
 exports.getLang = getLang

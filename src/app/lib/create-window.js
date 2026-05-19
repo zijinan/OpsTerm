@@ -3,7 +3,7 @@ const {
 } = require('electron')
 const { resolve } = require('path')
 const {
-  isDev, packInfo, iconPath, isMac,
+  isDev, packInfo, productIdentity, iconPath, isMac,
   minWindowWidth, minWindowHeight
 } = require('../common/runtime-constants')
 const defaults = require('../common/default-setting')
@@ -32,7 +32,7 @@ exports.createWindow = async function (userConfig) {
     fullscreenable: true,
     minWidth: minWindowWidth,
     minHeight: minWindowHeight,
-    title: packInfo.name,
+    title: productIdentity.productName,
     frame: useSystemTitleBar,
     transparent: !useSystemTitleBar,
     backgroundColor: '#333333',
@@ -59,12 +59,15 @@ exports.createWindow = async function (userConfig) {
 
   globalState.set('win', win)
 
+  await win.webContents.session.clearCache().catch((err) => {
+    console.warn('clear app HTTP cache failed:', err.message)
+  })
   await initAppServer()
   initIpc()
   const port = isDev
     ? process.env.devPort || 5570
     : await getPort()
-  const opts = `http://127.0.0.1:${port}/index.html?v=${packInfo.version}`
+  const opts = `http://127.0.0.1:${port}/index.html?v=${packInfo.version}-${Date.now()}`
   // If loading the URL fails (e.g. proxy/firewall interference), show error page
   win.webContents.once('did-fail-load', (event, errorCode, errorDescription) => {
     console.error('Failed to load app URL:', errorCode, errorDescription)

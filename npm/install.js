@@ -1,9 +1,9 @@
 /**
- * install electerm from binary
- * After npm i -g electerm, running `electerm` command will:
+ * install OpsTerm from binary
+ * After npm i -g opsterm, running `opsterm` command will:
  * 1. Download the appropriate binary for the platform
- * 2. Extract it to the package directory (electerm/)
- * 3. The bash script (npm/electerm) then launches the extracted binary
+ * 2. Extract it to the package directory (opsterm/)
+ * 3. The bash script (npm/opsterm) then launches the extracted binary
  *
  * This script only downloads and extracts. Launching is handled by the bash script.
  */
@@ -17,15 +17,22 @@ const { phin, download, extractTarGz, GITHUB_PROXY, applyProxy } = require('./ut
 
 const plat = os.platform()
 const arch = os.arch()
-const { homepage } = require('../package.json')
+const packageInfo = require('../package.json')
+const { homepage, updateInfoFile = 'data/opsterm-release.json' } = packageInfo
+const productIdentity = packageInfo.productIdentity || {
+  packageName: 'opsterm',
+  productName: 'OpsTerm',
+  executableName: 'OpsTerm'
+}
+const updateBaseUrl = (packageInfo.updateCheckBaseUrls || [homepage])[0]
 
-const releaseInfoUrl = `${homepage}/data/electerm-github-release.json?_=${+new Date()}`
-const versionUrl = `${homepage}/version.html?_=${+new Date()}`
+const releaseInfoUrl = `${updateBaseUrl}/${updateInfoFile}?_=${+new Date()}`
+const versionUrl = `${updateBaseUrl}/version.html?_=${+new Date()}`
 
-// Directory where electerm package is installed
+// Directory where the package is installed
 const packageRoot = resolve(__dirname, '..')
 // Directory where the extracted binary will live
-const extractDir = join(packageRoot, 'electerm')
+const extractDir = join(packageRoot, productIdentity.packageName)
 
 // ---------------------------------------------------------------------------
 // Security helpers
@@ -79,13 +86,13 @@ function getReleaseInfo (filter) {
 function showFinalMessage () {
   console.log('')
   console.log('========================================')
-  console.log('electerm installation complete!')
+  console.log(`${productIdentity.productName} installation complete!`)
   console.log('========================================')
   console.log('')
   console.log('For more information, documentation, and updates, please visit:')
-  console.log('https://electerm.html5beta.com')
+  console.log(homepage)
   console.log('')
-  console.log('Thank you for using electerm!')
+  console.log(`Thank you for using ${productIdentity.productName}!`)
   console.log('========================================')
   console.log('')
 }
@@ -125,18 +132,21 @@ function isLinuxLegacy (platform) {
 // ---------------------------------------------------------------------------
 
 /**
- * Get the path to the extracted electerm executable
+ * Get the path to the extracted app executable
  */
 function getElectermExePath () {
   if (plat === 'win32') {
-    return join(extractDir, 'electerm.exe')
+    return join(extractDir, `${productIdentity.executableName}.exe`)
+  }
+  if (plat === 'darwin') {
+    return join(extractDir, productIdentity.executableName)
   }
   // Linux and macOS (if extracted)
-  return join(extractDir, 'electerm')
+  return join(extractDir, productIdentity.packageName)
 }
 
 /**
- * Check if the electerm binary has been extracted already
+ * Check if the app binary has been extracted already
  */
 function isElectermExtracted () {
   const exePath = getElectermExePath()
@@ -154,7 +164,7 @@ async function runLinux (folderName, filePattern) {
   console.log(`  Version: ${ver}`)
   console.log(`  Target: ${folderName}`)
 
-  const target = join(packageRoot, `electerm-${ver}-${folderName}`)
+  const target = join(packageRoot, `${productIdentity.packageName}-${ver}-${folderName}`)
 
   // Clean up old installations
   rm('-rf', [target, extractDir])
@@ -167,7 +177,7 @@ async function runLinux (folderName, filePattern) {
 
   // Download without extracting to packageRoot directly
   // We'll extract to a temp location first
-  const tmpDir = join(packageRoot, '.electerm-tmp')
+  const tmpDir = join(packageRoot, `.${productIdentity.packageName}-tmp`)
   rm('-rf', tmpDir)
   fs.mkdirSync(tmpDir, { recursive: true })
 
@@ -200,7 +210,7 @@ async function runLinux (folderName, filePattern) {
       console.log('  Note: To enable the Electron sandbox, run:')
       console.log(`    sudo chown root:root "${chromeSandboxPath}"`)
       console.log(`    sudo chmod 4755 "${chromeSandboxPath}"`)
-      console.log('  Otherwise, electerm will launch with --no-sandbox automatically.')
+      console.log(`  Otherwise, ${productIdentity.productName} will launch with --no-sandbox automatically.`)
     }
   }
 
@@ -217,12 +227,12 @@ async function runWin (archName) {
   console.log(`  Version: ${ver}`)
   console.log(`  Target: win-${archName}`)
 
-  const target = join(packageRoot, `electerm-${ver}-win-${archName}`)
+  const target = join(packageRoot, `${productIdentity.packageName}-${ver}-win-${archName}`)
 
   rm('-rf', [target, extractDir])
   fs.mkdirSync(extractDir, { recursive: true })
 
-  const pattern = new RegExp(`electerm-\\d+\\.\\d+\\.\\d+-win-${archName}\\.tar\\.gz$`)
+  const pattern = new RegExp(`${productIdentity.packageName}-\\d+\\.\\d+\\.\\d+-win-${archName}\\.tar\\.gz$`, 'i')
   console.log('  Fetching release info...')
   const releaseInfo = await getReleaseInfo(r => pattern.test(r.name))
   if (!releaseInfo) {
@@ -231,7 +241,7 @@ async function runWin (archName) {
 
   // Download to a temp file, then extract directly to extractDir with strip:1
   // (avoids a rename which can fail on Windows when AV has file locks)
-  const tmpDir = join(packageRoot, '.electerm-tmp')
+  const tmpDir = join(packageRoot, `.${productIdentity.packageName}-tmp`)
   rm('-rf', tmpDir)
   fs.mkdirSync(tmpDir, { recursive: true })
 
@@ -247,7 +257,7 @@ async function runWin (archName) {
 
   const exePath = getElectermExePath()
   if (!fs.existsSync(exePath)) {
-    throw new Error(`electerm.exe not found at ${exePath} after extraction. Archive may have an unexpected structure.`)
+    throw new Error(`${productIdentity.executableName}.exe not found at ${exePath} after extraction. Archive may have an unexpected structure.`)
   }
 
   showFinalMessage()
@@ -260,18 +270,18 @@ async function runWin7 () {
   console.log(`  Version: ${ver}`)
   console.log('  Target: win7')
 
-  const target = join(packageRoot, `electerm-${ver}-win7`)
+  const target = join(packageRoot, `${productIdentity.packageName}-${ver}-win7`)
 
   rm('-rf', [target, extractDir])
   fs.mkdirSync(extractDir, { recursive: true })
 
   console.log('  Fetching release info...')
-  const releaseInfo = await getReleaseInfo(r => /electerm-\d+\.\d+\.\d+-win7\.tar\.gz$/.test(r.name))
+  const releaseInfo = await getReleaseInfo(r => new RegExp(`${productIdentity.packageName}-\\d+\\.\\d+\\.\\d+-win7\\.tar\\.gz$`, 'i').test(r.name))
   if (!releaseInfo) {
     throw new Error('No release found for Windows 7')
   }
 
-  const tmpDir = join(packageRoot, '.electerm-tmp')
+  const tmpDir = join(packageRoot, `.${productIdentity.packageName}-tmp`)
   rm('-rf', tmpDir)
   fs.mkdirSync(tmpDir, { recursive: true })
 
@@ -287,7 +297,7 @@ async function runWin7 () {
 
   const exePath = getElectermExePath()
   if (!fs.existsSync(exePath)) {
-    throw new Error(`electerm.exe not found at ${exePath} after extraction. Archive may have an unexpected structure.`)
+    throw new Error(`${productIdentity.executableName}.exe not found at ${exePath} after extraction. Archive may have an unexpected structure.`)
   }
 
   showFinalMessage()
@@ -411,7 +421,7 @@ async function runMac (archName) {
     }
 
     console.log('')
-    console.log('  Installation complete! You can now launch electerm from /Applications')
+    console.log(`  Installation complete! You can now launch ${productIdentity.productName} from /Applications`)
   } catch (err) {
     console.error('')
     console.error('  Warning: Automatic installation failed:', err.message)
@@ -451,7 +461,7 @@ async function runMac10 () {
     }
 
     console.log('')
-    console.log('  Installation complete! You can now launch electerm from /Applications')
+    console.log(`  Installation complete! You can now launch ${productIdentity.productName} from /Applications`)
   } catch (err) {
     console.error('')
     console.error('  Warning: Automatic installation failed:', err.message)
@@ -469,7 +479,7 @@ async function runMac10 () {
 async function main () {
   console.log('')
   console.log('========================================')
-  console.log('electerm binary installer')
+  console.log(`${productIdentity.productName} binary installer`)
   console.log('========================================')
   console.log(`Platform: ${plat}, Architecture: ${arch}`)
 
@@ -527,7 +537,7 @@ async function main () {
     console.error(`Error: ${err.message}`)
     console.error(`Platform: ${plat}, Architecture: ${arch}`)
     console.error('')
-    console.error('Please visit https://electerm.html5beta.com for manual download options.')
+    console.error(`Please visit ${homepage} for manual download options.`)
     console.error('========================================')
     console.error('')
     process.exit(1)

@@ -159,40 +159,4 @@ const bookmarkSchema = {
   }
 }
 
-export function buildPrompt (description) {
-  const lang = window.store.config.languageAI || window.store.getLangName()
-  const schemaDescription = Object.entries(bookmarkSchema)
-    .map(([type, fields]) => {
-      const fieldList = Object.entries(fields)
-        .map(([key, desc]) => `    ${key}: ${desc}`)
-        .join('\n')
-      return `  ${type}:\n${fieldList}`
-    })
-    .join('\n\n')
-
-  return `You are a bookmark configuration generator. Based on the user's natural language description, generate bookmark configurations in JSON format.
-
-Available bookmark types and their fields:
-${schemaDescription}
-
-Important rules:
-1. Analyze the user's description to determine the most appropriate connection type
-2. For SSH connections, use type "ssh" and default port 22 unless specified
-3. For Telnet connections, use type "telnet" and default port 23 unless specified
-4. For VNC connections, use type "vnc" and default port 5900 unless specified
-5. For RDP connections, use type "rdp" and default port 3389 unless specified
-6. For FTP connections, use type "ftp" and default port 21 unless specified
-7. For Serial connections, use type "serial"
-8. For Web/Browser connections, use type "web" with a URL field
-9. For Local terminal, use type "local"
-10. Only include fields that are relevant to the connection type
-11. Always include a meaningful title if not specified
-12. Respond ONLY with valid JSON, no markdown formatting or explanations
-13. Reply in ${lang} language
-
-User description: ${description}
-
-Generate the bookmark JSON:`
-}
-
 export default bookmarkSchema

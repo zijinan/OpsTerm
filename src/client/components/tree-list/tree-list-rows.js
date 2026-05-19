@@ -1,4 +1,10 @@
-import createName from '../../common/create-title'
+import hostTreeView from '../../common/host-tree-view'
+
+const {
+  bookmarkMatchesKeyword,
+  getBookmarkHostMeta,
+  getGroupHostStats
+} = hostTreeView
 
 function isTopLevelGroup (group) {
   return !group?.level || group.level < 2
@@ -9,7 +15,9 @@ export function buildVisibleTreeRows ({
   bookmarkGroupTree,
   bookmarksMap,
   expandedKeys,
-  keyword
+  keyword,
+  hideSensitive,
+  showHealth
 }) {
   const groupTree = bookmarkGroupTree || {}
   const rows = []
@@ -18,6 +26,19 @@ export function buildVisibleTreeRows ({
   const lowerKeyword = (keyword || '').toLowerCase()
   const bookmarkMatchCache = new Map()
   const groupMatchCache = new Map()
+  const groupStatsCache = new Map()
+
+  const getStats = (group) => {
+    if (!group) {
+      return null
+    }
+    if (groupStatsCache.has(group.id)) {
+      return groupStatsCache.get(group.id)
+    }
+    const stats = getGroupHostStats(group, groupTree, bookmarksMap)
+    groupStatsCache.set(group.id, stats)
+    return stats
+  }
 
   const bookmarkMatches = (bookmarkId) => {
     if (bookmarkMatchCache.has(bookmarkId)) {
@@ -26,9 +47,7 @@ export function buildVisibleTreeRows ({
     const item = bookmarksMap.get(bookmarkId)
     const matched = Boolean(
       item &&
-      (!lowerKeyword ||
-        createName(item).toLowerCase().includes(lowerKeyword) ||
-        (item.description || '').toLowerCase().includes(lowerKeyword))
+      bookmarkMatchesKeyword(item, lowerKeyword, { hideSensitive })
     )
     bookmarkMatchCache.set(bookmarkId, matched)
     return matched
@@ -62,7 +81,8 @@ export function buildVisibleTreeRows ({
       item: group,
       isGroup: true,
       parentId,
-      depth
+      depth,
+      groupMeta: getStats(group)
     })
 
     if (!lowerKeyword && !expandedKeySet.has(group.id)) {
@@ -88,7 +108,8 @@ export function buildVisibleTreeRows ({
         item,
         isGroup: false,
         parentId: nextParentId,
-        depth
+        depth,
+        hostMeta: getBookmarkHostMeta(item, { hideSensitive, showHealth })
       })
       if (lowerKeyword) {
         matchedRowKeys.push(rowKey)
